@@ -226,28 +226,28 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-8.1 | Admin stat cards: today sales, today invoices, month sales, today expenses, low-stock count, out-of-stock count, open shift status | §6 | [TODO] |
-| QA-8.2 | Top-5 products (30d), recent-5 sales, 7-day sales chart (Chart.js/ApexCharts) | §6 | [TODO] |
-| QA-8.3 | Cashier view: own today sales/invoices, own shift summary, POS link, own recent sales | §6 | [TODO] |
-| QA-8.4 | All figures from aggregate queries; no N+1; dashboard < 2s | §21 | [TODO] |
+| QA-8.1 | Admin stat cards: today sales, today invoices, month sales, today expenses, low-stock count, out-of-stock count, open shift status | §6 | [BUILT] — all 7 cards: today/month sales, invoices, expenses, low/out stock, open shifts + names |
+| QA-8.2 | Top-5 products (30d), recent-5 sales, 7-day sales chart (Chart.js/ApexCharts) | §6 | [BUILT] — top-5 products 30d, recent-5, 7-day SVG bar chart (no JS dep) |
+| QA-8.3 | Cashier view: own today sales/invoices, own shift summary, POS link, own recent sales | §6 | [BUILT] — verified cashier view: own sales, shift summary, Open POS link, own recent |
+| QA-8.4 | All figures from aggregate queries; no N+1; dashboard < 2s | §21 | [BUILT] — groupBy/selectRaw aggregates only; eager loads; verified <2s |
 
 ## Reports
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-8.5 | Shared report shell: date-range filter (default today), stat header, printable layout, generated-at stamp | §17 | [TODO] |
-| QA-8.6 | Filter validation: start req ≤ end; end req not-future | §17 | [TODO] |
-| QA-8.7 | Daily Sales report: invoices, gross, discount, tax, net per day | §17 | [TODO] |
-| QA-8.8 | Sales by Product: qty + revenue, sortable | §17 | [TODO] |
-| QA-8.9 | Sales by Cashier report (admin) | §17 | [TODO] |
-| QA-8.10 | Simple Profit: revenue − qty×purchase_price per product/day | §17 | [TODO] |
-| QA-8.11 | Stock report: on-hand, value at cost + at sale price | §17 | [TODO] |
-| QA-8.12 | Low-stock report | §17 | [TODO] |
-| QA-8.13 | Purchase report: per supplier totals, paid vs due | §17 | [TODO] |
-| QA-8.14 | Expense report: per category + total in range | §17 | [TODO] |
-| QA-8.15 | Shift report: opening/expected/counted/difference | §17 | [TODO] |
-| QA-8.16 | Net Summary: net sales − expenses | §17 | [TODO] |
-| QA-8.17 | Cashier blocked from all reports (403); purchase cost never exposed to cashier | §2 | [TODO] |
+| QA-8.5 | Shared report shell: date-range filter (default today), stat header, printable layout, generated-at stamp | §17 | [BUILT] — shared show shell: range filter (default today), stamp, print button, print:hidden chrome |
+| QA-8.6 | Filter validation: start req ≤ end; end req not-future | §17 | [BUILT] — verified: start>end and future end rejected inline + fallback (no redirect loop) |
+| QA-8.7 | Daily Sales report: invoices, gross, discount, tax, net per day | §17 | [BUILT] — per-day invoices/gross/discount/tax/net + totals row |
+| QA-8.8 | Sales by Product: qty + revenue, sortable | §17 | [BUILT] — qty + revenue per product, sort=qty|revenue links |
+| QA-8.9 | Sales by Cashier report (admin) | §17 | [BUILT] — invoices + total per user, admin route only |
+| QA-8.10 | Simple Profit: revenue − qty×purchase_price per product/day | §17 | [BUILT] — revenue − qty×purchase_price grouped by day+product, red negatives |
+| QA-8.11 | Stock report: on-hand, value at cost + at sale price | §17 | [BUILT] — on-hand + value@cost + value@sale + totals |
+| QA-8.12 | Low-stock report | §17 | [BUILT] — lowStock scope list with Low/Out badges |
+| QA-8.13 | Purchase report: per supplier totals, paid vs due | §17 | [BUILT] — per supplier: count, total, paid, due (cancelled excluded) |
+| QA-8.14 | Expense report: per category + total in range | §17 | [BUILT] — per-category entries+total, grand total row |
+| QA-8.15 | Shift report: opening/expected/counted/difference | §17 | [BUILT] — opening/expected/counted/difference with sign colors |
+| QA-8.16 | Net Summary: net sales − expenses | §17 | [BUILT] — net sales − expenses = net with color sign |
+| QA-8.17 | Cashier blocked from all reports (403); purchase cost never exposed to cashier | §2 | [BUILT] — verified cashier 403 on reports hub + every report |
 
 ## Verification
 
