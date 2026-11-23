@@ -7,9 +7,11 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HeldSaleController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\SupplierController;
@@ -42,7 +44,8 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
     Route::post('shifts', [ShiftController::class, 'store'])->name('shifts.store');
     Route::get('shifts/{shift}', [ShiftController::class, 'show'])->name('shifts.show');
     Route::post('shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
-    Route::view('profile', 'placeholder', ['title' => 'Profile'])->name('profile.edit');
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 
     // Cashier can view products/stock (read-only); create/edit/delete
     // and stock adjustments live in the admin group below.
@@ -70,5 +73,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
     Route::resource('users', UserController::class)
         ->except(['show']);
-    Route::view('settings', 'placeholder', ['title' => 'Settings'])->name('settings.edit');
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
 });

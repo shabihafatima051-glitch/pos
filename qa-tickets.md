@@ -260,10 +260,10 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-9.1 | Settings form (admin): store_name 2–100; address ≤255; phone digits 10–15; logo image ≤1MB; currency_symbol 1–5; tax_rate 0–100; receipt_footer ≤150 | §18 | [TODO] |
-| QA-9.2 | Settings consumed everywhere: sidebar/receipt show name+logo, currency formats all money, tax_rate drives checkout, footer on receipt | §18 | [TODO] |
-| QA-9.3 | Profile: name 2–100, phone 10–15, avatar ≤1MB; email not editable | §19 | [TODO] |
-| QA-9.4 | Password change: current password verified; new min 8 letter+number confirmed; wrong current → error | §19 | [TODO] |
+| QA-9.1 | Settings form (admin): store_name 2–100; address ≤255; phone digits 10–15; logo image ≤1MB; currency_symbol 1–5; tax_rate 0–100; receipt_footer ≤150 | §18 | [BUILT] — verified: short name, bad phone, missing currency, tax>100 all rejected; logo preview + ≤1MB |
+| QA-9.2 | Settings consumed everywhere: sidebar/receipt show name+logo, currency formats all money, tax_rate drives checkout, footer on receipt | §18 | [BUILT] — Setting::current() cached singleton consumed by layout (name/logo), money() helper, checkout tax, receipt footer |
+| QA-9.3 | Profile: name 2–100, phone 10–15, avatar ≤1MB; email not editable | §19 | [BUILT] — verified: name/phone/avatar editable, email disabled input never sent |
+| QA-9.4 | Password change: current password verified; new min 8 letter+number confirmed; wrong current → error | §19 | [BUILT] — verified: wrong current rejected, weak new (no number) rejected, valid change applied |
 
 ## Verification
 
