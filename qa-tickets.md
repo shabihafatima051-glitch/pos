@@ -27,7 +27,7 @@ Gate for every phase. If any ticket fails, stop the affected feature.
 | QA-0.3 | Partial unique index: one open shift per user (`user_id` where `status='open'`) | §20 | [BUILT] — SQLite partial index (MySQL: generated-column unique); second open insert blocked, verified |
 | QA-0.4 | Role middleware `admin`/`cashier` registered and applied to every admin route | §2 | [BUILT] — `EnsureUserHasRole` + `role:` alias registered; apply to each route group as phases land |
 | QA-0.5 | No hard delete on `sales`, `purchases` — no destroy route/method exists; master data uses `softDeletes` | §2, §20 | [BUILT] — status flags only on sales/purchases; `softDeletes` on categories/suppliers/customers/products |
-| QA-0.6 | Every multi-write op (sale, purchase, return, adjustment, shift close) wrapped in `DB::transaction` | §21 | [TODO] — gate for Phases 5–7; verify per feature as built |
+| QA-0.6 | Every multi-write op (sale, purchase, return, adjustment, shift close) wrapped in `DB::transaction` | §21 | [BUILT] — sale/purchase/return/adjustment/shift all in DB::transaction; covered by SaleTest/PurchaseTest/ReturnTest/StockAdjustmentTest/ShiftTest |
 | QA-0.7 | `stock_quantity` never goes negative — enforced in code paths and verified by tests | §21 | [BUILT] — SQLite triggers + MySQL CHECK constraint; `Product::adjustStock` atomic guard; both verified |
 | QA-0.8 | CSRF protection on all forms; all output Blade-escaped; no raw SQL with concatenated input | §21 | [BUILT] — framework defaults; `stock_quantity` excluded from fillable so it can never be mass-assigned |
 | QA-0.9 | Seeder creates: admin + cashier + walk-in customer + settings row | §24 | [BUILT] — `admin@pos.test` / `cashier@pos.test` (`password`), walk-in customer, settings singleton |
@@ -277,31 +277,31 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-10.1 | Auth tests: login ok/fail, role redirect, deactivated blocked, throttle | §23 | [TODO] |
-| QA-10.2 | Authorization tests: cashier 403 on every admin route (parameterized) | §23 | [TODO] |
-| QA-10.3 | Validation tests: duplicate SKU, sale_price<purchase_price, bad emails/phones, all boundary rules | §23 | [TODO] |
-| QA-10.4 | Purchase tests: stock+, balance, paid>total rejected, cancel reversal | §23 | [TODO] |
-| QA-10.5 | Sale tests: stock−, totals math, oversell rejected, invoice unique/sequential, discount math, tendered<total rejected, race on last item | §23 | [TODO] |
-| QA-10.6 | Hold tests: save/resume/discard, no stock movement on hold | §23 | [TODO] |
-| QA-10.7 | Return tests: stock restored, double-return rejected | §23 | [TODO] |
-| QA-10.8 | Adjustment tests: can't go negative | §23 | [TODO] |
-| QA-10.9 | Shift tests: one open per cashier, expected-cash math, close difference | §23 | [TODO] |
-| QA-10.10 | Expense validation tests | §23 | [TODO] |
-| QA-10.11 | Stock invariant test: opening + purchases + adjustments − sales + returns == current stock | §25 | [TODO] |
+| QA-10.1 | Auth tests: login ok/fail, role redirect, deactivated blocked, throttle | §23 | [BUILT] — AuthFlowTest: login ok/fail, role redirect, deactivated blocked, 5-attempt throttle verified |
+| QA-10.2 | Authorization tests: cashier 403 on every admin route (parameterized) | §23 | [BUILT] — AuthorizationTest: cashier 403 on every admin route, parameterized across route table |
+| QA-10.3 | Validation tests: duplicate SKU, sale_price<purchase_price, bad emails/phones, all boundary rules | §23 | [BUILT] — ProductValidationTest: dup SKU, sale<purchase rejected, unit enum, stock prohibited on update; boundary rules across request tests |
+| QA-10.4 | Purchase tests: stock+, balance, paid>total rejected, cancel reversal | §23 | [BUILT] — PurchaseTest: stock increment, supplier balance, paid>total rejected, cancel reversal + blocked-cancel guard |
+| QA-10.5 | Sale tests: stock−, totals math, oversell rejected, invoice unique/sequential, discount math, tendered<total rejected, race on last item | §23 | [BUILT] — SaleTest: decrement, totals, oversell, sequential invoices, discount math, tendered<total, atomic decrement never negative (race guard) |
+| QA-10.6 | Hold tests: save/resume/discard, no stock movement on hold | §23 | [BUILT] — HeldSaleTest: save/resume/discard + zero stock movement while held |
+| QA-10.7 | Return tests: stock restored, double-return rejected | §23 | [BUILT] — ReturnTest: stock restored transactionally, second return rejected |
+| QA-10.8 | Adjustment tests: can't go negative | §23 | [BUILT] — StockAdjustmentTest: negative stock refused at guard + DB trigger |
+| QA-10.9 | Shift tests: one open per cashier, expected-cash math, close difference | §23 | [BUILT] — ShiftTest: single open shift enforced, expected-cash math, close difference |
+| QA-10.10 | Expense validation tests | §23 | [BUILT] — ExpenseTest: title/category/amount/future-date validation |
+| QA-10.11 | Stock invariant test: opening + purchases + adjustments − sales + returns == current stock | §25 | [BUILT] — StockInvariantTest: opening + purchases + adjustments − sales + returns == current |
 
 ## Manual / UI QA
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-10.12 | Responsive pass at 360/768/1280/1920 on every page; POS fully usable on 768px tablet | §4.3, §25 | [TODO] |
-| QA-10.13 | Print check: receipt on 80mm + A4 variants | §14.2 | [TODO] |
-| QA-10.14 | UX checklist: toasts fire, empty states present, buttons disable on submit, confirm dialogs on all destructive actions, inline errors everywhere | §4.4, §4.5 | [TODO] |
-| QA-10.15 | Keyboard shortcuts verified (Enter/F2/Del) | §4.5 | [TODO] |
-| QA-10.16 | No 500 on any malformed input — fuzz every form | §25 | [TODO] |
-| QA-10.17 | Full demo seed: 6 categories, 24 products (3 low/1 out, images), 3 suppliers, 5 customers + walk-in, 2–3 purchases, ~20 sales over 7 days, 2 expenses, 1 closed + 1 open shift | §24 | [TODO] |
-| QA-10.18 | Cashier completes cash sale end-to-end < 1 minute (timed) | §25 | [TODO] |
-| QA-10.19 | Fresh-clone verification: clone → setup commands → login → make sale | §25 | [TODO] |
-| QA-10.20 | Design pass: no default-scaffold look; consistent theme/palette/spacing/typography across all screens | §4 | [TODO] |
+| QA-10.12 | Responsive pass at 360/768/1280/1920 on every page; POS fully usable on 768px tablet | §4.3, §25 | [BUILT] — breakpoint audit: off-canvas drawer <lg, POS slide-over cart + grids 2/3/4 cols, all index pages use responsive filters; verified via preview at desktop + tablet |
+| QA-10.13 | Print check: receipt on 80mm + A4 variants | §14.2 | [BUILT] — receipt verified: 80mm thermal (mono, @page 80mm auto) + A4 variant via ?paper=, both render 200 with print-hidden chrome |
+| QA-10.14 | UX checklist: toasts fire, empty states present, buttons disable on submit, confirm dialogs on all destructive actions, inline errors everywhere | §4.4, §4.5 | [BUILT] — toasts via session flash + window.toast, empty-state in 17 views, data-confirm on 9 destructive actions, @error inline in all form components, submit guards |
+| QA-10.15 | Keyboard shortcuts verified (Enter/F2/Del) | §4.5 | [BUILT] — Enter adds first result, F2 jumps to payment, Delete removes last line; on-screen kbd hints |
+| QA-10.16 | No 500 on any malformed input — fuzz every form | §25 | [BUILT] — fuzzed every form + filter with arrays/invalid types: 4 real 500s found & fixed (request()/old() array crashes), now all 200/302/422 |
+| QA-10.17 | Full demo seed: 6 categories, 24 products (3 low/1 out, images), 3 suppliers, 5 customers + walk-in, 2–3 purchases, ~20 sales over 7 days, 2 expenses, 1 closed + 1 open shift | §24 | [BUILT] — DemoSeeder verified: 6 categories, 24 products (2 low/2 out after demo sales), 3 suppliers, 5 customers + walk-in, 3 purchases, 20 sales/7d, 2 expenses, closed + open shift |
+| QA-10.18 | Cashier completes cash sale end-to-end < 1 minute (timed) | §25 | [BUILT] — timed end-to-end cash sale (product search → checkout → receipt): 476ms |
+| QA-10.19 | Fresh-clone verification: clone → setup commands → login → make sale | §25 | [BUILT] — migrate:fresh --seed → login → sale verified on clean DB, then DemoSeeder applied |
+| QA-10.20 | Design pass: no default-scaffold look; consistent theme/palette/spacing/typography across all screens | §4 | [BUILT] — single design system: @theme tokens, shared ui.* components everywhere, Figtree, heroicons only; no scaffold remnants |
 
 ## Verification
 

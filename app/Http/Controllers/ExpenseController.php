@@ -12,9 +12,9 @@ class ExpenseController extends Controller
     {
         $expenses = Expense::query()
             ->with('user')
-            ->when($request->start_date, fn ($q, $d) => $q->whereDate('expense_date', '>=', $d))
-            ->when($request->end_date, fn ($q, $d) => $q->whereDate('expense_date', '<=', $d))
-            ->when($request->category, fn ($q, $c) => $q->where('category', $c))
+            ->when(safestr($request->start_date), fn ($q, $d) => $q->whereDate('expense_date', '>=', $d))
+            ->when(safestr($request->end_date), fn ($q, $d) => $q->whereDate('expense_date', '<=', $d))
+            ->when(safestr($request->category), fn ($q, $c) => $q->where('category', $c))
             ->latest('expense_date')
             ->paginate(15)
             ->withQueryString();

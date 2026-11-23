@@ -14,7 +14,7 @@ class SupplierController extends Controller
         $suppliers = Supplier::query()
             ->withSum(['purchases as purchased_sum' => fn ($q) => $q->where('status', '!=', Purchase::STATUS_CANCELLED)], 'total')
             ->withSum(['purchases as paid_sum' => fn ($q) => $q->where('status', '!=', Purchase::STATUS_CANCELLED)], 'paid_amount')
-            ->when($request->search, fn ($q, $s) => $q->where(
+            ->when(safestr($request->search), fn ($q, $s) => $q->where(
                 fn ($q) => $q->where('name', 'like', "%{$s}%")
                     ->orWhere('company', 'like', "%{$s}%")
                     ->orWhere('phone', 'like', "%{$s}%")

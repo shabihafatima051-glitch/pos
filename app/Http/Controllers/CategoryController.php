@@ -12,7 +12,7 @@ class CategoryController extends Controller
     {
         $categories = Category::query()
             ->withCount('products')
-            ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%{$s}%"))
+            ->when(safestr($request->search), fn ($q, $s) => $q->where('name', 'like', "%{$s}%"))
             ->latest()
             ->paginate(15)
             ->withQueryString();

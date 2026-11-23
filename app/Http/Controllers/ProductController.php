@@ -14,12 +14,12 @@ class ProductController extends Controller
     {
         $products = Product::query()
             ->with('category')
-            ->when($request->search, fn ($q, $s) => $q->where(
+            ->when(safestr($request->search), fn ($q, $s) => $q->where(
                 fn ($q) => $q->where('name', 'like', "%{$s}%")
                     ->orWhere('sku', 'like', "%{$s}%")
                     ->orWhere('barcode', 'like', "%{$s}%")
             ))
-            ->when($request->category_id, fn ($q, $c) => $q->where('category_id', $c))
+            ->when(safestr($request->category_id), fn ($q, $c) => $q->where('category_id', $c))
             ->when($request->stock === 'low', fn ($q) => $q->lowStock())
             ->when($request->stock === 'out', fn ($q) => $q->outOfStock())
             ->latest()

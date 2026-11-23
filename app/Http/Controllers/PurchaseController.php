@@ -15,10 +15,10 @@ class PurchaseController extends Controller
     {
         $purchases = Purchase::query()
             ->with('supplier', 'user')
-            ->when($request->supplier_id, fn ($q, $s) => $q->where('supplier_id', $s))
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
-            ->when($request->start_date, fn ($q, $d) => $q->whereDate('purchase_date', '>=', $d))
-            ->when($request->end_date, fn ($q, $d) => $q->whereDate('purchase_date', '<=', $d))
+            ->when(safestr($request->supplier_id), fn ($q, $s) => $q->where('supplier_id', $s))
+            ->when(safestr($request->status), fn ($q, $s) => $q->where('status', $s))
+            ->when(safestr($request->start_date), fn ($q, $d) => $q->whereDate('purchase_date', '>=', $d))
+            ->when(safestr($request->end_date), fn ($q, $d) => $q->whereDate('purchase_date', '<=', $d))
             ->latest()
             ->paginate(15)
             ->withQueryString();

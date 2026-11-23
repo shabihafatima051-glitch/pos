@@ -46,7 +46,7 @@ class ReportController extends Controller
             'end' => $end,
             'data' => match ($report) {
                 'daily-sales' => $this->dailySales($start, $end),
-                'sales-by-product' => $this->salesByProduct($start, $end, $request->sort),
+                'sales-by-product' => $this->salesByProduct($start, $end, safestr($request->sort)),
                 'sales-by-cashier' => $this->salesByCashier($start, $end),
                 'profit' => $this->profit($start, $end),
                 'stock' => $this->stock(),

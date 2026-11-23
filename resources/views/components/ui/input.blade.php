@@ -26,7 +26,7 @@
 
     <input
         id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
-        value="{{ old($name, $value) }}"
+        value="{{ safestr(old($name, $value)) }}"
         @if ($placeholder) placeholder="{{ $placeholder }}" @endif
         @if ($required) required @endif
         {{ $attributes->except('class')->merge(['class' => $inputClass]) }}

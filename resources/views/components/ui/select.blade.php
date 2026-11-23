@@ -13,7 +13,7 @@
         shadow-sm transition-colors
         focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20
         '.($errors->has($name) ? 'border-danger-500' : 'border-slate-300');
-    $selected = old($name, $value);
+    $selected = safestr(old($name, $value));
 @endphp
 
 <div {{ $attributes->only('class') }}>

@@ -11,7 +11,7 @@
 <x-ui.card :padding="false">
     <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
         <form method="GET" class="flex flex-1 items-center gap-2">
-            <input type="search" name="search" value="{{ request('search') }}"
+            <input type="search" name="search" value="{{ reqstr('search') }}"
                    placeholder="Search name or email…"
                    class="w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20">
             <select name="role" class="rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20">

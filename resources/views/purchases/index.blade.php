@@ -23,9 +23,9 @@
                     <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
                 @endforeach
             </select>
-            <input type="date" name="start_date" value="{{ request('start_date') }}"
+            <input type="date" name="start_date" value="{{ reqstr('start_date') }}"
                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20">
-            <input type="date" name="end_date" value="{{ request('end_date') }}"
+            <input type="date" name="end_date" value="{{ reqstr('end_date') }}"
                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20">
             <x-ui.button type="submit" variant="secondary">Filter</x-ui.button>
         </form>

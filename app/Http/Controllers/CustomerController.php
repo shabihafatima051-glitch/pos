@@ -12,7 +12,7 @@ class CustomerController extends Controller
     {
         $customers = Customer::query()
             ->withSum(['sales as spent_sum' => fn ($q) => $q->completed()], 'grand_total')
-            ->when($request->search, fn ($q, $s) => $q->where(
+            ->when(safestr($request->search), fn ($q, $s) => $q->where(
                 fn ($q) => $q->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")
             ))
             ->latest()
@@ -55,13 +55,22 @@ class CustomerController extends Controller
 
     public function update(CustomerRequest $request, Customer $customer)
     {
-        $customer->update($request->validated());
+        $data = $request->validated();
+        if ($customer->isWalkIn()) {
+            $data['phone'] = Customer::WALK_IN_PHONE; // phone is the walk-in marker — immutable
+        }
+
+        $customer->update($data);
 
         return redirect()->route('customers.index')->with('success', 'Customer updated.');
     }
 
     public function destroy(Customer $customer)
     {
+        if ($customer->isWalkIn()) {
+            return back()->with('error', 'The walk-in customer cannot be deleted.');
+        }
+
         if ($customer->sales()->exists()) {
             return back()->with('error',
                 "Cannot delete {$customer->name} — they have sales history.");

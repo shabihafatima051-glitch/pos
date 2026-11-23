@@ -14,7 +14,7 @@ class StockAdjustmentController extends Controller
     {
         $adjustments = StockAdjustment::query()
             ->with('product', 'user')
-            ->when($request->search, fn ($q, $s) => $q->whereHas('product',
+            ->when(safestr($request->search), fn ($q, $s) => $q->whereHas('product',
                 fn ($q) => $q->where('name', 'like', "%{$s}%")->orWhere('sku', 'like', "%{$s}%")))
             ->latest()
             ->paginate(15)

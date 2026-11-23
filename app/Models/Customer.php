@@ -12,6 +12,21 @@ class Customer extends Model
 {
     use SoftDeletes;
 
+    /**
+     * The seeded walk-in customer's unique phone — never editable/deletable.
+     */
+    public const WALK_IN_PHONE = '0000000000';
+
+    public function isWalkIn(): bool
+    {
+        return $this->phone === self::WALK_IN_PHONE;
+    }
+
+    public static function walkIn(): ?self
+    {
+        return static::where('phone', self::WALK_IN_PHONE)->first();
+    }
+
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

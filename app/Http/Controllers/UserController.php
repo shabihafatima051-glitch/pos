@@ -12,10 +12,10 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $users = User::query()
-            ->when($request->search, fn ($q, $s) => $q->where(
+            ->when(safestr($request->search), fn ($q, $s) => $q->where(
                 fn ($q) => $q->where('name', 'like', "%{$s}%")->orWhere('email', 'like', "%{$s}%")
             ))
-            ->when($request->role, fn ($q, $r) => $q->where('role', $r))
+            ->when(safestr($request->role), fn ($q, $r) => $q->where('role', $r))
             ->latest()
             ->paginate(15)
             ->withQueryString();

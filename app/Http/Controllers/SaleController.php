@@ -25,12 +25,12 @@ class SaleController extends Controller
         $sales = Sale::query()
             ->with('customer', 'user')->withCount('items')
             ->when($user->isCashier(), fn ($q) => $q->where('user_id', $user->id))
-            ->when($request->start_date, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
-            ->when($request->end_date, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->when($request->payment_method, fn ($q, $m) => $q->where('payment_method', $m))
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when(safestr($request->start_date), fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when(safestr($request->end_date), fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
+            ->when(safestr($request->payment_method), fn ($q, $m) => $q->where('payment_method', $m))
+            ->when(safestr($request->status), fn ($q, $s) => $q->where('status', $s))
             ->when($user->isAdmin() && $request->user_id, fn ($q, $u) => $q->where('user_id', $u))
-            ->when($request->q, function ($q, $term) {
+            ->when(safestr($request->q), function ($q, $term) {
                 $q->where('invoice_no', 'like', "%{$term}%")
                     ->orWhereHas('customer', fn ($c) => $c->where('phone', 'like', "%{$term}%"));
             })
@@ -58,8 +58,9 @@ class SaleController extends Controller
 
         return view('pos.index', [
             'categories' => Category::orderBy('name')->pluck('name', 'id'),
-            'customers' => Customer::orderBy('is_walk_in', 'desc')->orderBy('name')->pluck('name', 'id'),
-            'walkInId' => Customer::where('is_walk_in', true)->value('id'),
+            'customers' => Customer::orderByRaw('phone = ? DESC', [Customer::WALK_IN_PHONE])
+                ->orderBy('name')->pluck('name', 'id'),
+            'walkInId' => Customer::walkIn()?->id ?? 0,
             'taxRate' => (float) Setting::current()->tax_rate,
             'resume' => $resume,
             'hasOpenShift' => $request->user()->openShift() !== null,
@@ -73,9 +74,9 @@ class SaleController extends Controller
     {
         $products = Product::query()
             ->where('is_active', true)
-            ->when($request->ids, fn ($q, $ids) => $q->whereIn('id', explode(',', $ids)))
-            ->when($request->category_id, fn ($q, $c) => $q->where('category_id', $c))
-            ->when($request->q, function ($q, $term) {
+            ->when(safestr($request->ids), fn ($q, $ids) => $q->whereIn('id', explode(',', $ids)))
+            ->when(safestr($request->category_id), fn ($q, $c) => $q->where('category_id', $c))
+            ->when(safestr($request->q), function ($q, $term) {
                 $q->where(function ($w) use ($term) {
                     $w->where('name', 'like', "%{$term}%")
                         ->orWhere('sku', 'like', "%{$term}%")

@@ -11,10 +11,10 @@
 {{-- Shared report chrome: filter + stamp + print --}}
 <div class="print:hidden mb-4 flex flex-wrap items-center justify-between gap-3">
     <form method="GET" class="flex flex-wrap items-center gap-2">
-        <input type="date" name="start_date" value="{{ request('start_date', $start->toDateString()) }}"
+        <input type="date" name="start_date" value="{{ $start->toDateString() }}"
             class="rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none">
         <span class="text-sm text-slate-400">to</span>
-        <input type="date" name="end_date" value="{{ request('end_date', $end->toDateString()) }}" max="{{ date('Y-m-d') }}"
+        <input type="date" name="end_date" value="{{ $end->toDateString() }}" max="{{ date('Y-m-d') }}"
             class="rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none">
         <x-ui.button type="submit" variant="secondary">Apply</x-ui.button>
     </form>
