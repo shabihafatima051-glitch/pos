@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::view('suppliers', 'placeholder', ['title' => 'Suppliers'])->name('suppliers.index');
     Route::view('expenses', 'placeholder', ['title' => 'Expenses'])->name('expenses.index');
     Route::view('reports', 'placeholder', ['title' => 'Reports'])->name('reports.index');
-    Route::view('users', 'placeholder', ['title' => 'Users'])->name('users.index');
+    Route::resource('users', \App\Http\Controllers\UserController::class)
+        ->except(['show']);
     Route::view('settings', 'placeholder', ['title' => 'Settings'])->name('settings.edit');
 });

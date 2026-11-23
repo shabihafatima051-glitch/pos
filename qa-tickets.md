@@ -69,14 +69,14 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-2.1 | Login validates: email required+valid+≤255, password required+8–72; generic error on failure (no email/password hint) | §5.1 | [PARTIAL] — validation + generic error built in `SessionController`; rate-limit pending (QA-2.2) |
-| QA-2.2 | Login rate-limited: 5 attempts/min per IP+email → lockout message | §5.1 | [TODO] |
+| QA-2.1 | Login validates: email required+valid+≤255, password required+8–72; generic error on failure (no email/password hint) | §5.1 | [BUILT] |
+| QA-2.2 | Login rate-limited: 5 attempts/min per IP+email → lockout message | §5.1 | [BUILT] — `RateLimiter` in `SessionController`; verified 6th attempt throttled with countdown |
 | QA-2.3 | Role redirect: admin → dashboard, cashier → POS; logout works; guest blocked from app routes | §5.1, §2 | [BUILT] — verified via curl: admin→/dashboard, cashier→/pos, cashier on /users→403, guest→login |
-| QA-2.4 | User CRUD (admin): name req 2–100 letters/spaces; email req valid unique ≤255; phone nullable digits 10–15; role req admin\|cashier; password req-on-create min 8 letter+number confirmed, nullable-on-edit | §5.2 | [TODO] |
-| QA-2.5 | Admin cannot deactivate/delete own account; ≥1 active admin always exists (enforced, tested) | §5.2 | [TODO] |
-| QA-2.6 | User with sales history → deactivates, never deleted; sales keep `user_id` | §5.2 | [TODO] |
-| QA-2.7 | Deactivated user cannot log in → clear message | §5.2 | [TODO] |
-| QA-2.8 | All validation errors show inline under fields, input preserved via `old()` | §4.5 | [TODO] |
+| QA-2.4 | User CRUD (admin): name req 2–100 letters/spaces; email req valid unique ≤255; phone nullable digits 10–15; role req admin\|cashier; password req-on-create min 8 letter+number confirmed, nullable-on-edit | §5.2 | [BUILT] — `UserRequest` + `UserController` + index/create/edit views; all rules verified incl. name regex, dup email |
+| QA-2.5 | Admin cannot deactivate/delete own account; ≥1 active admin always exists (enforced, tested) | §5.2 | [BUILT] — `guardSelfAndLastAdmin`; self-deactivate/demote/delete all blocked, verified |
+| QA-2.6 | User with sales history → deactivates, never deleted; sales keep `user_id` | §5.2 | [BUILT] — delete blocked with message when sales/purchases exist; verified with real sale row |
+| QA-2.7 | Deactivated user cannot log in → clear message | §5.2 | [BUILT] — verified: "Your account has been deactivated." renders on login |
+| QA-2.8 | All validation errors show inline under fields, input preserved via `old()` | §4.5 | [BUILT] — inline `@error` blocks + form-level error summary on create/edit |
 
 ## Verification
 
