@@ -1,7 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\StockAdjustmentController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -21,30 +28,33 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
     Route::view('pos', 'placeholder', ['title' => 'POS'])->name('pos.index');
     Route::view('held-sales', 'placeholder', ['title' => 'Held Sales'])->name('held-sales.index');
     Route::view('sales', 'placeholder', ['title' => 'Sales'])->name('sales.index');
-    Route::resource('customers', \App\Http\Controllers\CustomerController::class);
+    Route::resource('customers', CustomerController::class);
     Route::view('shifts', 'placeholder', ['title' => 'Shifts'])->name('shifts.index');
     Route::view('profile', 'placeholder', ['title' => 'Profile'])->name('profile.edit');
 
     // Cashier can view products/stock (read-only); create/edit/delete
     // and stock adjustments live in the admin group below.
-    Route::get('products', [\App\Http\Controllers\ProductController::class, 'index'])->name('products.index');
-    Route::get('products/{product}', [\App\Http\Controllers\ProductController::class, 'show'])
+    Route::get('products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('products/{product}', [ProductController::class, 'show'])
         ->whereNumber('product')->name('products.show');
 });
 
 // Admin only
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::resource('categories', \App\Http\Controllers\CategoryController::class)
+    Route::resource('categories', CategoryController::class)
         ->except(['show']);
-    Route::resource('products', \App\Http\Controllers\ProductController::class)
+    Route::resource('products', ProductController::class)
         ->except(['index', 'show']);
-    Route::resource('stock-adjustments', \App\Http\Controllers\StockAdjustmentController::class)
+    Route::resource('stock-adjustments', StockAdjustmentController::class)
         ->only(['index', 'create', 'store']);
-    Route::view('purchases', 'placeholder', ['title' => 'Purchases'])->name('purchases.index');
-    Route::resource('suppliers', \App\Http\Controllers\SupplierController::class);
+    Route::resource('purchases', PurchaseController::class)
+        ->except(['edit', 'update', 'destroy']);
+    Route::post('purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])
+        ->name('purchases.cancel');
+    Route::resource('suppliers', SupplierController::class);
     Route::view('expenses', 'placeholder', ['title' => 'Expenses'])->name('expenses.index');
     Route::view('reports', 'placeholder', ['title' => 'Reports'])->name('reports.index');
-    Route::resource('users', \App\Http\Controllers\UserController::class)
+    Route::resource('users', UserController::class)
         ->except(['show']);
     Route::view('settings', 'placeholder', ['title' => 'Settings'])->name('settings.edit');
 });
