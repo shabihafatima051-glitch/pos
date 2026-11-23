@@ -21,7 +21,7 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
     Route::view('pos', 'placeholder', ['title' => 'POS'])->name('pos.index');
     Route::view('held-sales', 'placeholder', ['title' => 'Held Sales'])->name('held-sales.index');
     Route::view('sales', 'placeholder', ['title' => 'Sales'])->name('sales.index');
-    Route::view('customers', 'placeholder', ['title' => 'Customers'])->name('customers.index');
+    Route::resource('customers', \App\Http\Controllers\CustomerController::class);
     Route::view('shifts', 'placeholder', ['title' => 'Shifts'])->name('shifts.index');
     Route::view('profile', 'placeholder', ['title' => 'Profile'])->name('profile.edit');
 
@@ -32,10 +32,11 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
 
 // Admin only
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::view('categories', 'placeholder', ['title' => 'Categories'])->name('categories.index');
+    Route::resource('categories', \App\Http\Controllers\CategoryController::class)
+        ->except(['show']);
     Route::view('stock-adjustments', 'placeholder', ['title' => 'Stock Adjustments'])->name('stock-adjustments.index');
     Route::view('purchases', 'placeholder', ['title' => 'Purchases'])->name('purchases.index');
-    Route::view('suppliers', 'placeholder', ['title' => 'Suppliers'])->name('suppliers.index');
+    Route::resource('suppliers', \App\Http\Controllers\SupplierController::class);
     Route::view('expenses', 'placeholder', ['title' => 'Expenses'])->name('expenses.index');
     Route::view('reports', 'placeholder', ['title' => 'Reports'])->name('reports.index');
     Route::resource('users', \App\Http\Controllers\UserController::class)

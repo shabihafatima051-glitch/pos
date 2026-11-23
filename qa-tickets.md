@@ -89,15 +89,15 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-3.1 | Category CRUD: name req 2–50 unique case-insensitive; description nullable ≤255; is_active | §7 | [TODO] |
-| QA-3.2 | Delete category with products → blocked, error shows product count | §7 | [TODO] |
-| QA-3.3 | Supplier CRUD: name req 2–100; company ≤100; phone req digits 10–15 unique; email nullable valid ≤255; address ≤255 | §9 | [TODO] |
-| QA-3.4 | Supplier balance computed (purchased − paid) shown as badge; supplier detail lists their purchases | §9 | [TODO] |
-| QA-3.5 | Delete supplier with purchases → blocked → deactivate | §9 | [TODO] |
-| QA-3.6 | Customer CRUD: name req 2–100; phone req digits 10–15 unique; email nullable valid; address ≤255 | §11 | [TODO] |
-| QA-3.7 | Walk-in customer seeded and is default selection in POS | §11 | [TODO] |
-| QA-3.8 | Customer detail page: purchase history + total spent | §11 | [TODO] |
-| QA-3.9 | All three lists: paginated 15/page, search, empty states, styled badges | §4.4 | [TODO] |
+| QA-3.1 | Category CRUD: name req 2–50 unique case-insensitive; description nullable ≤255; is_active | §7 | [BUILT] — `CategoryRequest` case-insensitive check via `withValidator` (verified "beverages" rejected vs "Beverages") |
+| QA-3.2 | Delete category with products → blocked, error shows product count | §7 | [BUILT] — verified: 'Cannot delete "Beverages" — it has 1 product(s)' |
+| QA-3.3 | Supplier CRUD: name req 2–100; company ≤100; phone req digits 10–15 unique; email nullable valid ≤255; address ≤255 | §9 | [BUILT] — verified dup phone + short phone rejected |
+| QA-3.4 | Supplier balance computed (purchased − paid) shown as badge; supplier detail lists their purchases | §9 | [BUILT] — `withSum` aggregates on index (N+1-free), show page with balance card + purchases table |
+| QA-3.5 | Delete supplier with purchases → blocked → deactivate | §9 | [BUILT] — destroy guard, same pattern as users |
+| QA-3.6 | Customer CRUD: name req 2–100; phone req digits 10–15 unique; email nullable valid; address ≤255 | §11 | [BUILT] — cashier+admin access verified (cashier 200 on /customers, 403 on suppliers/categories) |
+| QA-3.7 | Walk-in customer seeded and is default selection in POS | §11 | [BUILT] — seeded; POS default wires in Phase 6 |
+| QA-3.8 | Customer detail page: purchase history + total spent | §11 | [BUILT] — show page with Total Spent + sales table |
+| QA-3.9 | All three lists: paginated 15/page, search, empty states, styled badges | §4.4 | [BUILT] |
 
 ## Verification
 
