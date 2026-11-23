@@ -25,16 +25,21 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
     Route::view('shifts', 'placeholder', ['title' => 'Shifts'])->name('shifts.index');
     Route::view('profile', 'placeholder', ['title' => 'Profile'])->name('profile.edit');
 
-    // Cashier can view products/stock but not manage them (index only here;
-    // create/edit/delete are registered under the admin group later).
-    Route::view('products', 'placeholder', ['title' => 'Products'])->name('products.index');
+    // Cashier can view products/stock (read-only); create/edit/delete
+    // and stock adjustments live in the admin group below.
+    Route::get('products', [\App\Http\Controllers\ProductController::class, 'index'])->name('products.index');
+    Route::get('products/{product}', [\App\Http\Controllers\ProductController::class, 'show'])
+        ->whereNumber('product')->name('products.show');
 });
 
 // Admin only
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('categories', \App\Http\Controllers\CategoryController::class)
         ->except(['show']);
-    Route::view('stock-adjustments', 'placeholder', ['title' => 'Stock Adjustments'])->name('stock-adjustments.index');
+    Route::resource('products', \App\Http\Controllers\ProductController::class)
+        ->except(['index', 'show']);
+    Route::resource('stock-adjustments', \App\Http\Controllers\StockAdjustmentController::class)
+        ->only(['index', 'create', 'store']);
     Route::view('purchases', 'placeholder', ['title' => 'Purchases'])->name('purchases.index');
     Route::resource('suppliers', \App\Http\Controllers\SupplierController::class);
     Route::view('expenses', 'placeholder', ['title' => 'Expenses'])->name('expenses.index');

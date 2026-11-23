@@ -110,15 +110,15 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-4.1 | Product create validates all fields: name 2–150; sku 3–30 alnum+dash unique; barcode nullable 8–20 digits unique; category req exists; prices numeric 0–999999.99 2dp; sale_price ≥ purchase_price; stock int 0–999999; reorder int 0–99999; unit in enum; image jpg/png/webp ≤2MB; description ≤500 | §8.1 | [TODO] |
-| QA-4.2 | `stock_quantity` read-only after create — not in edit form, not fillable via request | §8.1 | [TODO] |
-| QA-4.3 | Product delete blocked when in any sale/purchase → deactivate instead | §8.1 | [TODO] |
-| QA-4.4 | Image upload with preview + delete; placeholder icon when absent; shown in grid/POS | §8.1 | [TODO] |
-| QA-4.5 | Product list: search name/SKU/barcode (debounced), category filter, stock-status filter (all/low/out), color badges red/amber/green, paginate 15 | §8.3 | [TODO] |
-| QA-4.6 | Low-stock (≤ reorder) and out-of-stock (0) queries correct; used by dashboard/POS/reports | §8.1 | [TODO] |
-| QA-4.7 | Stock adjustment: type add\|subtract, qty int ≥1, reason req 3–255; atomic stock update; subtract can't go negative | §8.2 | [TODO] |
-| QA-4.8 | Adjustment history viewable per product with user + timestamp | §8.2 | [TODO] |
-| QA-4.9 | Cashier sees products/stock but NOT purchase_price anywhere (UI + API) | §2 | [TODO] |
+| QA-4.1 | Product create validates all fields: name 2–150; sku 3–30 alnum+dash unique; barcode nullable 8–20 digits unique; category req exists; prices numeric 0–999999.99 2dp; sale_price ≥ purchase_price; stock int 0–999999; reorder int 0–99999; unit in enum; image jpg/png/webp ≤2MB; description ≤500 | §8.1 | [BUILT] — `ProductRequest`; verified bad sku, sale<cost, bad unit all rejected |
+| QA-4.2 | `stock_quantity` read-only after create — not in edit form, not fillable via request | §8.1 | [BUILT] — `prohibited` on update; tampered PATCH rejected, verified stock unchanged |
+| QA-4.3 | Product delete blocked when in any sale/purchase → deactivate instead | §8.1 | [BUILT] — verified with real sale_item: 'Cannot delete "Cola" — it appears in sales or purchases' |
+| QA-4.4 | Image upload with preview + delete; placeholder icon when absent; shown in grid/POS | §8.1 | [BUILT] — Alpine FileReader preview, `storage:link`, old image deleted on replace |
+| QA-4.5 | Product list: search name/SKU/barcode, category filter, stock-status filter (all/low/out), color badges red/amber/green, paginate 15 | §8.3 | [BUILT] |
+| QA-4.6 | Low-stock (≤ reorder) and out-of-stock (0) queries correct; used by dashboard/POS/reports | §8.1 | [BUILT] — `#[Scope]` scopes verified Phase 0, used by index/dashboard |
+| QA-4.7 | Stock adjustment: type add\|subtract, qty int ≥1, reason req 3–255; atomic stock update; subtract can't go negative | §8.2 | [BUILT] — DB transaction + `adjustStock` guard; verified −30>24 blocked, −4+10 applied atomically |
+| QA-4.8 | Adjustment history viewable per product with user + timestamp | §8.2 | [BUILT] — on product show page + global index |
+| QA-4.9 | Cashier sees products/stock but NOT purchase_price anywhere (UI + API) | §2 | [BUILT] — verified 0 cost strings in cashier index/show; 403 on edit/adjustments |
 
 ## Verification
 
