@@ -3,7 +3,20 @@
 @section('title', 'POS')
 
 @section('content')
-<div x-data="posScreen()" x-init="fetchProducts()" class="relative" x-on:keydown.window="onKey($event)">
+<div x-data="posScreen()" x-init="fetchProducts().then(() => hydrateResume())" class="relative" x-on:keydown.window="onKey($event)">
+
+@if (! $hasOpenShift)
+    <div class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
+        <span class="flex items-center gap-2"><x-heroicon-o-exclamation-triangle class="h-5 w-5" />
+            No open shift — cash sales won't attach to a drawer.</span>
+        <a href="{{ route('shifts.index') }}" class="font-medium underline">Open shift</a>
+    </div>
+@endif
+@if ($resume)
+    <div class="mb-4 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-800">
+        Resumed held sale — review the cart and check out.
+    </div>
+@endif
 
 {{-- POS body: product area + cart panel --}}
 <div class="flex gap-4">
@@ -113,6 +126,49 @@ document.addEventListener('alpine:init', () => {
         tendered: '', note: '', cartOpen: false, checkingOut: false,
         taxRate: {{ $taxRate }},
         qc: { name: '', phone: '', error: '' },
+        resume: @js($resume),
+
+        async hydrateResume() {
+            if (!this.resume) return;
+            const ids = this.resume.items.map(i => i.product_id).join(',');
+            const r = await fetch(`{{ route('pos.products') }}?ids=` + ids);
+            const fresh = await r.json();
+            this.cart = this.resume.items.map(i => {
+                const p = fresh.find(f => f.id === i.product_id);
+                return p ? { id: p.id, name: p.name, price: p.price, stock: p.stock, qty: Math.min(i.quantity, Math.max(p.stock, 1)) } : null;
+            }).filter(Boolean);
+            this.customerId = this.resume.customer_id || this.customerId;
+            if (this.resume.discount_type) {
+                this.discountType = this.resume.discount_type;
+                this.discountValue = parseFloat(this.resume.discount_value) || 0;
+            }
+        },
+        async holdCart() {
+            if (!this.cart.length) { window.toast('Cart is empty', 'warning'); return; }
+            const reference = window.prompt('Hold reference (optional, e.g. "customer at ATM")');
+            if (reference === null) return;
+            const r = await fetch('{{ route('held-sales.store') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+                body: JSON.stringify({
+                    reference: reference || null,
+                    payload: {
+                        customer_id: this.customerId,
+                        items: this.cart.map(i => ({ product_id: i.id, quantity: i.qty })),
+                        discount_type: this.discountType === 'none' ? null : this.discountType,
+                        discount_value: this.discountType === 'none' ? null : this.discountValue,
+                    },
+                }),
+            });
+            if (r.ok) {
+                this.cart = []; this.discountType = 'none'; this.discountValue = 0; this.tendered = '';
+                window.toast('Cart held', 'success');
+            } else {
+                const e = await r.json().catch(() => ({}));
+                window.toast(e.errors ? Object.values(e.errors)[0][0] : 'Could not hold cart', 'error');
+            }
+        },
 
         async fetchProducts() {
             this.loading = true;

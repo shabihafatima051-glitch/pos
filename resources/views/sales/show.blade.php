@@ -22,6 +22,26 @@
     <x-ui.button variant="secondary" href="{{ route('pos.index') }}">New sale</x-ui.button>
 </div>
 
+@if (auth()->user()->isAdmin())
+    <x-ui.card class="print:hidden mb-4">
+        @if ($sale->isReturned())
+            <p class="text-sm text-slate-600">
+                Returned by {{ $sale->returnedBy?->name }} on {{ $sale->returned_at?->format('d M Y, h:i A') }}
+                — {{ $sale->return_reason }}
+            </p>
+        @else
+            <form method="POST" action="{{ route('sales.return', $sale) }}" class="flex flex-wrap items-end gap-3"
+                  data-confirm="Return this sale? All items will be restocked.">
+                @csrf
+                <div class="min-w-64 flex-1">
+                    <x-ui.input label="Return reason" name="return_reason" required placeholder="e.g. defective item" />
+                </div>
+                <x-ui.button type="submit" variant="danger">Return Sale</x-ui.button>
+            </form>
+        @endif
+    </x-ui.card>
+@endif
+
 @if ($paper === 'a4')
     {{-- ================= A4 invoice ================= --}}
     <div class="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">

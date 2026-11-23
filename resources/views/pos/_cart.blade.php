@@ -38,8 +38,15 @@
         <p x-show="cart.length === 0" class="px-3 py-8 text-center text-sm text-slate-400">Cart is empty — click products to add.</p>
     </div>
 
-    <button x-show="cart.length > 1" type="button" x-on:click="cart = []"
-        class="mx-3 mt-1 text-left text-xs text-slate-400 hover:text-danger-600">Clear all items</button>
+    <div class="mx-3 mt-1 flex items-center gap-3" x-show="cart.length">
+        <button type="button" x-on:click="cart = []"
+            class="text-xs text-slate-400 hover:text-danger-600">Clear all</button>
+        <button type="button" x-on:click="holdCart()"
+            class="flex items-center gap-1 text-xs text-slate-400 hover:text-primary-600">
+            <x-heroicon-o-pause-circle class="h-3.5 w-3.5" /> Hold
+        </button>
+        <a href="{{ route('held-sales.index') }}" class="text-xs text-slate-400 hover:text-primary-600">Held list</a>
+    </div>
 
     {{-- Discount --}}
     <div class="border-t border-slate-100 p-3">

@@ -4,9 +4,12 @@ use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\HeldSaleController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -30,10 +33,14 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
     Route::get('pos/products', [SaleController::class, 'products'])->name('pos.products');
     Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
     Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
-    Route::view('held-sales', 'placeholder', ['title' => 'Held Sales'])->name('held-sales.index');
-    Route::view('sales', 'placeholder', ['title' => 'Sales'])->name('sales.index');
+    Route::resource('held-sales', HeldSaleController::class)
+        ->only(['index', 'store', 'destroy']);
+    Route::get('sales', [SaleController::class, 'index'])->name('sales.index');
     Route::resource('customers', CustomerController::class);
-    Route::view('shifts', 'placeholder', ['title' => 'Shifts'])->name('shifts.index');
+    Route::get('shifts', [ShiftController::class, 'index'])->name('shifts.index');
+    Route::post('shifts', [ShiftController::class, 'store'])->name('shifts.store');
+    Route::get('shifts/{shift}', [ShiftController::class, 'show'])->name('shifts.show');
+    Route::post('shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
     Route::view('profile', 'placeholder', ['title' => 'Profile'])->name('profile.edit');
 
     // Cashier can view products/stock (read-only); create/edit/delete
@@ -56,7 +63,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])
         ->name('purchases.cancel');
     Route::resource('suppliers', SupplierController::class);
-    Route::view('expenses', 'placeholder', ['title' => 'Expenses'])->name('expenses.index');
+    Route::post('sales/{sale}/return', [SaleController::class, 'returnSale'])->name('sales.return');
+    Route::resource('expenses', ExpenseController::class)->except(['show']);
     Route::view('reports', 'placeholder', ['title' => 'Reports'])->name('reports.index');
     Route::resource('users', UserController::class)
         ->except(['show']);

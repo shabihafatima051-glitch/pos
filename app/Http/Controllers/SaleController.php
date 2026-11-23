@@ -5,21 +5,64 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaleRequest;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\HeldSale;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
 {
-    public function create()
+    /**
+     * Sales history — cashier sees own, admin sees all (§14.1).
+     */
+    public function index(Request $request)
     {
+        $user = $request->user();
+
+        $sales = Sale::query()
+            ->with('customer', 'user')->withCount('items')
+            ->when($user->isCashier(), fn ($q) => $q->where('user_id', $user->id))
+            ->when($request->start_date, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($request->end_date, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
+            ->when($request->payment_method, fn ($q, $m) => $q->where('payment_method', $m))
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when($user->isAdmin() && $request->user_id, fn ($q, $u) => $q->where('user_id', $u))
+            ->when($request->q, function ($q, $term) {
+                $q->where('invoice_no', 'like', "%{$term}%")
+                    ->orWhereHas('customer', fn ($c) => $c->where('phone', 'like', "%{$term}%"));
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        $cashiers = $user->isAdmin()
+            ? User::orderBy('name')->pluck('name', 'id')
+            : collect();
+
+        return view('sales.index', compact('sales', 'cashiers'));
+    }
+
+    public function create(Request $request)
+    {
+        $resume = null;
+        if ($request->held) {
+            $held = HeldSale::find($request->held);
+            if ($held && ($request->user()->isAdmin() || $held->user_id === $request->user()->id)) {
+                $resume = $held->payload;
+                $held->delete(); // resume deletes the hold (§13)
+            }
+        }
+
         return view('pos.index', [
             'categories' => Category::orderBy('name')->pluck('name', 'id'),
             'customers' => Customer::orderBy('is_walk_in', 'desc')->orderBy('name')->pluck('name', 'id'),
             'walkInId' => Customer::where('is_walk_in', true)->value('id'),
             'taxRate' => (float) Setting::current()->tax_rate,
+            'resume' => $resume,
+            'hasOpenShift' => $request->user()->openShift() !== null,
         ]);
     }
 
@@ -30,6 +73,7 @@ class SaleController extends Controller
     {
         $products = Product::query()
             ->where('is_active', true)
+            ->when($request->ids, fn ($q, $ids) => $q->whereIn('id', explode(',', $ids)))
             ->when($request->category_id, fn ($q, $c) => $q->where('category_id', $c))
             ->when($request->q, function ($q, $term) {
                 $q->where(function ($w) use ($term) {
@@ -138,6 +182,8 @@ class SaleController extends Controller
 
     public function show(Sale $sale)
     {
+        abort_unless(auth()->user()->isAdmin() || $sale->user_id === auth()->id(), 403);
+
         $sale->load('customer', 'user', 'items.product');
 
         return view('sales.show', [
@@ -145,5 +191,37 @@ class SaleController extends Controller
             'store' => Setting::current(),
             'paper' => request('paper', '80mm'),
         ]);
+    }
+
+    /**
+     * Full-sale return, admin only (§14.3): marks returned + restores stock.
+     */
+    public function returnSale(Request $request, Sale $sale)
+    {
+        if ($sale->isReturned()) {
+            return back()->with('error', 'This sale has already been returned.');
+        }
+
+        $data = $request->validate([
+            'return_reason' => ['required', 'string', 'min:3', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($sale, $data, $request) {
+            $sale->load('items');
+
+            foreach ($sale->items as $item) {
+                Product::lockForUpdate()->findOrFail($item->product_id)
+                    ->adjustStock($item->quantity);
+            }
+
+            $sale->update([
+                'status' => Sale::STATUS_RETURNED,
+                'return_reason' => $data['return_reason'],
+                'returned_at' => now(),
+                'returned_by' => $request->user()->id,
+            ]);
+        });
+
+        return back()->with('success', "Sale {$sale->invoice_no} returned — stock restored.");
     }
 }
