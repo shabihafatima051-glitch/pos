@@ -8,6 +8,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HeldSaleController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StockAdjustmentController;
@@ -65,7 +66,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('suppliers', SupplierController::class);
     Route::post('sales/{sale}/return', [SaleController::class, 'returnSale'])->name('sales.return');
     Route::resource('expenses', ExpenseController::class)->except(['show']);
-    Route::view('reports', 'placeholder', ['title' => 'Reports'])->name('reports.index');
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
     Route::resource('users', UserController::class)
         ->except(['show']);
     Route::view('settings', 'placeholder', ['title' => 'Settings'])->name('settings.edit');
