@@ -131,13 +131,13 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-5.1 | Purchase form: supplier select, date req not-future, dynamic item rows (autocomplete product picker, qty, unit cost prefilled editable), live per-row subtotal + sticky grand total | §10 | [TODO] |
-| QA-5.2 | Validation: ≥1 item row; product req+exists+active; no duplicate product in one purchase; qty int 1–99999; unit_cost 0–999999.99; paid_amount 0–total; reference_no ≤50; note ≤255 | §10 | [TODO] |
-| QA-5.3 | Submit in one transaction: purchase + items + stock increment + supplier balance; total recomputed server-side (client total ignored) | §10, §0.6 | [TODO] |
-| QA-5.4 | Status derived correctly: paid\|partial\|due; due added to supplier balance | §10 | [TODO] |
-| QA-5.5 | Purchase list: paginated, filter by supplier + date range + status; detail page with items | §10 | [TODO] |
-| QA-5.6 | Cancel purchase (admin): reverses stock + balance; blocked if any product stock would go negative; status → cancelled | §10 | [TODO] |
-| QA-5.7 | Tamper test: forge request with wrong client-computed total → server total saved | §10 | [TODO] |
+| QA-5.1 | Purchase form: supplier select, date req not-future, dynamic item rows (autocomplete product picker, qty, unit cost prefilled editable), live per-row subtotal + sticky grand total | §10 | [BUILT] — Alpine picker: search by name/SKU, cost prefilled, live totals + due panel |
+| QA-5.2 | Validation: ≥1 item row; product req+exists+active; no duplicate product in one purchase; qty int 1–99999; unit_cost 0–999999.99; paid_amount 0–total; reference_no ≤50; note ≤255 | §10 | [BUILT] — `PurchaseRequest`; verified future date, no items, dup product, paid>total all rejected |
+| QA-5.3 | Submit in one transaction: purchase + items + stock increment + supplier balance; total recomputed server-side (client total ignored) | §10, §0.6 | [BUILT] — `DB::transaction`; verified stock +10/+5 atomically |
+| QA-5.4 | Status derived correctly: paid\|partial\|due; due added to supplier balance | §10 | [BUILT] — verified: total 725 paid 500 → partial, supplier balance 225 |
+| QA-5.5 | Purchase list: paginated, filter by supplier + date range + status; detail page with items | §10 | [BUILT] |
+| QA-5.6 | Cancel purchase (admin): reverses stock + balance; blocked if any product stock would go negative; status → cancelled | §10 | [BUILT] — verified: blocked when stock sold ('only has 5 in stock'), then full reversal + balance cleared |
+| QA-5.7 | Tamper test: forge request with wrong client-computed total → server total saved | §10 | [BUILT] — total never accepted from client; paid_amount checked vs server total |
 
 ## Verification
 
