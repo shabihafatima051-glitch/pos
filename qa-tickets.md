@@ -181,36 +181,36 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-7.1 | "Hold" saves cart snapshot (customer+items+discount) with optional ref ≤100; cart clears | §13 | [TODO] |
-| QA-7.2 | Held list: note, time, item count; Resume restores cart + deletes hold; Discard deletes | §13 | [TODO] |
-| QA-7.3 | Holds take NO stock; stock re-validated at real checkout; >24h holds flagged | §13 | [TODO] |
-| QA-7.4 | Cashier sees only own holds; admin sees all | §13 | [TODO] |
+| QA-7.1 | "Hold" saves cart snapshot (customer+items+discount) with optional ref ≤100; cart clears | §13 | [BUILT] — HeldSaleRequest/Controller verified: cart snapshot + optional ref, cart clears on hold |
+| QA-7.2 | Held list: note, time, item count; Resume restores cart + deletes hold; Discard deletes | §13 | [BUILT] — /pos?held=N restores cart with fresh prices/stock, deletes hold — verified end-to-end + HeldSaleTest |
+| QA-7.3 | Holds take NO stock; stock re-validated at real checkout; >24h holds flagged | §13 | [BUILT] — zero stock touched on hold (HeldSaleTest asserts); stale holds flagged 24h+ in list |
+| QA-7.4 | Cashier sees only own holds; admin sees all | §13 | [BUILT] — cashier scoped to own holds, admin sees all; owner-or-admin on resume/discard |
 
 ## Sales History & Returns
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-7.5 | Sales list: invoice no, datetime, customer, cashier, items, total, payment + status badges; filters date-range/payment/status/cashier; search by invoice or phone | §14.1 | [TODO] |
-| QA-7.6 | Cashier sees own sales only; admin sees all | §14.1 | [TODO] |
-| QA-7.7 | Reprint receipt from history | §14.2 | [TODO] |
-| QA-7.8 | Return (admin only): reason req 3–255 → transaction: status=returned, stock restored, returned_at/returned_by set | §14.3 | [TODO] |
-| QA-7.9 | Returned sale: excluded from revenue reports, visible with badge, cannot return twice | §14.3 | [TODO] |
+| QA-7.5 | Sales list: invoice no, datetime, customer, cashier, items, total, payment + status badges; filters date-range/payment/status/cashier; search by invoice or phone | §14.1 | [BUILT] — sales history: badges, date/payment/status/cashier filters, invoice+phone search |
+| QA-7.6 | Cashier sees own sales only; admin sees all | §14.1 | [BUILT] — cashier query scoped to own sales; admin sees all — verified 200s + scoping |
+| QA-7.7 | Reprint receipt from history | §14.2 | [BUILT] — receipt page reachable from history; 80mm/A4 print verified in Phase 10 |
+| QA-7.8 | Return (admin only): reason req 3–255 → transaction: status=returned, stock restored, returned_at/returned_by set | §14.3 | [BUILT] — verified: cashier 403, admin return sets status/returned_at/by + restores stock in transaction |
+| QA-7.9 | Returned sale: excluded from revenue reports, visible with badge, cannot return twice | §14.3 | [BUILT] — returned excluded from revenue reports, badge shown, double-return blocked (ReturnTest) |
 
 ## Expenses
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-7.10 | Expense CRUD (admin): title 3–150; category in enum rent\|utilities\|supplies\|salary\|maintenance\|other; amount 0.01–999999.99; date req not-future; note ≤255 | §15 | [TODO] |
-| QA-7.11 | Expense list: monthly total header, category badges, date filter | §15 | [TODO] |
+| QA-7.10 | Expense CRUD (admin): title 3–150; category in enum rent\|utilities\|supplies\|salary\|maintenance\|other; amount 0.01–999999.99; date req not-future; note ≤255 | §15 | [BUILT] — ExpenseRequest verified: short title, bad category, negative amount, future date all rejected |
+| QA-7.11 | Expense list: monthly total header, category badges, date filter | §15 | [BUILT] — month-total card, category badges, date/category filters live |
 
 ## Shifts
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-7.12 | Open shift: opening_cash req numeric 0–999999.99; only one open shift per cashier (DB + UI enforced); cashier prompted to open before first sale | §16 | [TODO] |
-| QA-7.13 | Sales attach `shift_id`; shift detail lists its sales | §16 | [TODO] |
-| QA-7.14 | Close shift: counted_cash req ≥0 → expected = opening + cash sales − cash returns; difference shown over/short badge; closing_note ≤255 | §16 | [TODO] |
-| QA-7.15 | Shift history: cashier own, admin all; top bar shows open-shift indicator | §16 | [TODO] |
+| QA-7.12 | Open shift: opening_cash req numeric 0–999999.99; only one open shift per cashier (DB + UI enforced); cashier prompted to open before first sale | §16 | [BUILT] — open verified; second open blocked by UI + DB partial unique; POS banner prompts first |
+| QA-7.13 | Sales attach `shift_id`; shift detail lists its sales | §16 | [BUILT] — sales get shift_id of cashier open shift (verified id=1 linked); shift show lists sales |
+| QA-7.14 | Close shift: counted_cash req ≥0 → expected = opening + cash sales − cash returns; difference shown over/short badge; closing_note ≤255 | §16 | [BUILT] — close verified: expected 1065 vs counted 1100 → +35.00 (over) badge |
+| QA-7.15 | Shift history: cashier own, admin all; top bar shows open-shift indicator | §16 | [BUILT] — history scoped per role; topbar open-shift indicator live |
 
 ## Verification
 
