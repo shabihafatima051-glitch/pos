@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -25,7 +26,10 @@ Route::post('logout', [SessionController::class, 'destroy'])
 Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::view('pos', 'placeholder', ['title' => 'POS'])->name('pos.index');
+    Route::get('pos', [SaleController::class, 'create'])->name('pos.index');
+    Route::get('pos/products', [SaleController::class, 'products'])->name('pos.products');
+    Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
+    Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
     Route::view('held-sales', 'placeholder', ['title' => 'Held Sales'])->name('held-sales.index');
     Route::view('sales', 'placeholder', ['title' => 'Sales'])->name('sales.index');
     Route::resource('customers', CustomerController::class);

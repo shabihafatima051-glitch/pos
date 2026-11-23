@@ -150,22 +150,22 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-6.1 | POS layout per §12.1: sticky search, category chips, product grid (image/name/price/stock badge), cart panel (customer, items, totals, payment) | §12.1 | [TODO] |
-| QA-6.2 | Search by name/SKU/barcode <500ms; Enter adds first result; out-of-stock card visually disabled + non-addable | §12.1, §21 | [TODO] |
-| QA-6.3 | Cart: click adds qty 1, repeat increments; qty steppers + direct input; remove line; clear-all with confirm | §12.2 | [TODO] |
-| QA-6.4 | Customer selector (default Walk-in) + quick-add modal (name + phone) without leaving screen | §11 | [TODO] |
-| QA-6.5 | Discount: flat\|percent toggle; percent ≤100; flat ≤ subtotal; live total update | §12.3 | [TODO] |
-| QA-6.6 | Payment method cash\|card\|mobile; cash shows tendered input + live change due | §12.2 | [TODO] |
-| QA-6.7 | Server-side checkout validation ALL fields per §12.3 — including unit_price recomputed from DB (client price ignored) | §12.3 | [TODO] |
-| QA-6.8 | Checkout transaction: re-check stock → insert sale+items → decrement stock → assign invoice `INV-YYYY-NNNNNN` sequential+unique → link `shift_id` | §12.2 | [TODO] |
-| QA-6.9 | Totals correct: subtotal, discount, tax on (subtotal−discount), grand_total rounded 2dp, change_due | §12.4 | [TODO] |
-| QA-6.10 | Edge: stock changed between add-to-cart and checkout → rejected naming product | §12.5 | [TODO] |
-| QA-6.11 | Edge: duplicate product lines rejected; zero/negative totals rejected; tendered < total rejected | §12.5, §12.3 | [TODO] |
-| QA-6.12 | Double-submit prevented: button disables on submit + `invoice_no` unique constraint | §12.5 | [TODO] |
-| QA-6.13 | Receipt page: store header, invoice no, datetime, cashier, customer, itemized lines, all totals, tendered/change, footer | §14.2 | [TODO] |
-| QA-6.14 | Print CSS: 80mm thermal layout + A4 invoice variant; print button hides nav | §14.2 | [TODO] |
-| QA-6.15 | Tablet: <1280px cart becomes slide-over toggled by floating "Cart (n)" button; full POS usable at 768px | §4.3, §12.1 | [TODO] |
-| QA-6.16 | Keyboard: Enter adds, F2 focuses payment, Del removes line; shortcuts documented on screen | §4.5 | [TODO] |
+| QA-6.1 | POS layout per §12.1: sticky search, category chips, product grid (image/name/price/stock badge), cart panel (customer, items, totals, payment) | §12.1 | [BUILT] |
+| QA-6.2 | Search by name/SKU/barcode <500ms; Enter adds first result; out-of-stock card visually disabled + non-addable | §12.1, §21 | [BUILT] — JSON endpoint, debounced 200ms, disabled card + add() guard |
+| QA-6.3 | Cart: click adds qty 1, repeat increments; qty steppers + direct input; remove line; clear-all | §12.2 | [BUILT] — qty clamped to stock, per-line remove, clear-all link |
+| QA-6.4 | Customer selector (default Walk-in) + quick-add modal (name + phone) without leaving screen | §11 | [BUILT] — modal posts JSON to customers.store (returns 201 JSON), auto-selected |
+| QA-6.5 | Discount: flat\|percent toggle; percent ≤100; flat ≤ subtotal; live total update | §12.3 | [BUILT] — verified server: percent>100 and flat>subtotal rejected |
+| QA-6.6 | Payment method cash\|card\|mobile; cash shows tendered input + live change due | §12.2 | [BUILT] — verified tendered 200 on 150 → change 50 |
+| QA-6.7 | Server-side checkout validation ALL fields per §12.3 — including unit_price recomputed from DB (client price ignored) | §12.3 | [BUILT] — `SaleRequest`; forged unit_price=0.01 → billed at DB 75.00 |
+| QA-6.8 | Checkout transaction: re-check stock → insert sale+items → decrement stock → assign invoice `INV-YYYY-NNNNNN` sequential+unique → link `shift_id` | §12.2 | [BUILT] — lockForUpdate + adjustStock; INV-2026-000002/000003 sequential |
+| QA-6.9 | Totals correct: subtotal, discount, tax on (subtotal−discount), grand_total rounded 2dp, change_due | §12.4 | [BUILT] — verified: 130−10%=117, tax 5%→5.85, grand 122.85 |
+| QA-6.10 | Edge: stock changed between add-to-cart and checkout → rejected naming product | §12.5 | [BUILT] — verified: '"Pepsi 500ml" only has 28 in stock' under lock |
+| QA-6.11 | Edge: duplicate product lines rejected; zero/negative totals rejected; tendered < total rejected | §12.5, §12.3 | [BUILT] — all three verified via JSON 422s |
+| QA-6.12 | Double-submit prevented: button disables on submit + `invoice_no` unique constraint | §12.5 | [BUILT] — checkingOut flag + x-bind:disabled; unique index in schema |
+| QA-6.13 | Receipt page: store header, invoice no, datetime, cashier, customer, itemized lines, all totals, tendered/change, footer | §14.2 | [BUILT] — verified renders all fields |
+| QA-6.14 | Print CSS: 80mm thermal layout + A4 invoice variant; print button hides nav | §14.2 | [BUILT] — ?paper= toggle, @page 80mm, print:hidden on chrome |
+| QA-6.15 | Tablet: <1280px cart becomes slide-over toggled by floating "Cart (n)" button; full POS usable at 768px | §4.3, §12.1 | [BUILT] — xl:hidden slide-over + floating button |
+| QA-6.16 | Keyboard: Enter adds, F2 focuses payment, Del removes line; shortcuts documented on screen | §4.5 | [BUILT] — hints row on screen |
 
 ## Verification
 

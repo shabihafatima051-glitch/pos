@@ -48,7 +48,7 @@
      x-init="$watch('collapsed', v => localStorage.setItem('sidebar', v ? '1' : '0'))">
 
     {{-- ============ SIDEBAR (desktop) ============ --}}
-    <aside class="fixed inset-y-0 left-0 z-40 hidden flex-col bg-sidebar transition-[width] duration-200 lg:flex"
+    <aside class="fixed inset-y-0 left-0 z-40 hidden flex-col bg-sidebar transition-[width] duration-200 lg:flex print:hidden"
            :class="collapsed ? 'w-20' : 'w-64'">
 
         <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5" :class="collapsed && 'justify-center px-0'">
@@ -156,10 +156,10 @@
     </div>
 
     {{-- ============ MAIN ============ --}}
-    <div class="flex min-h-screen flex-col transition-[padding] duration-200" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
+    <div class="flex min-h-screen flex-col transition-[padding] duration-200 print:pl-0" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
 
         {{-- Top bar --}}
-        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 print:hidden">
             <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
                     x-on:click="mobileOpen = true" aria-label="Open menu">
                 <x-heroicon-o-bars-3 class="h-6 w-6" />
@@ -216,7 +216,7 @@
         </header>
 
         {{-- Page content --}}
-        <main class="flex-1 p-4 sm:p-6">
+        <main class="flex-1 p-4 sm:p-6 print:p-0">
             @hasSection('breadcrumbs')
                 <div class="mb-4">@yield('breadcrumbs')</div>
             @endif

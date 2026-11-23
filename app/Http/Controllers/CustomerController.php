@@ -29,7 +29,14 @@ class CustomerController extends Controller
 
     public function store(CustomerRequest $request)
     {
-        Customer::create($request->validated());
+        $customer = Customer::create($request->validated());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $customer->id,
+                'name' => $customer->name,
+            ], 201);
+        }
 
         return redirect()->route('customers.index')->with('success', 'Customer created.');
     }
