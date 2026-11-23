@@ -1,0 +1,328 @@
+# Retail POS System — QA Tickets
+
+Requirement source: `REQUIREMENTS.md` (v1.1) in this repo — section references (§n)
+point there. Built on Laravel 13 + Blade + Tailwind + Alpine.js + SQLite.
+
+**Status legend**
+
+- `[TODO]` — not started
+- `[WIP]` — in progress
+- `[BUILT]` — implemented and verified end-to-end
+- `[PARTIAL]` — exists but incomplete vs the spec
+- `[BLOCKED]` — cannot proceed; reason noted
+
+A ticket is done only when verified end-to-end in the running app — never report
+a ticket as built merely because code exists.
+
+---
+
+# Phase 0 — Foundation & Hard Rules
+
+Gate for every phase. If any ticket fails, stop the affected feature.
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-0.1 | Laravel app boots clean: `composer install`, `npm install`, `php artisan migrate` on fresh clone | §25 | [BUILT] |
+| QA-0.2 | All migrations created per §20 schema: tables, FK constraints, unique indexes, money as `decimal(10,2)`, quantities `unsignedInteger` | §20 | [BUILT] — 13 domain migrations, verified via `migrate:fresh` |
+| QA-0.3 | Partial unique index: one open shift per user (`user_id` where `status='open'`) | §20 | [BUILT] — SQLite partial index (MySQL: generated-column unique); second open insert blocked, verified |
+| QA-0.4 | Role middleware `admin`/`cashier` registered and applied to every admin route | §2 | [BUILT] — `EnsureUserHasRole` + `role:` alias registered; apply to each route group as phases land |
+| QA-0.5 | No hard delete on `sales`, `purchases` — no destroy route/method exists; master data uses `softDeletes` | §2, §20 | [BUILT] — status flags only on sales/purchases; `softDeletes` on categories/suppliers/customers/products |
+| QA-0.6 | Every multi-write op (sale, purchase, return, adjustment, shift close) wrapped in `DB::transaction` | §21 | [TODO] — gate for Phases 5–7; verify per feature as built |
+| QA-0.7 | `stock_quantity` never goes negative — enforced in code paths and verified by tests | §21 | [BUILT] — SQLite triggers + MySQL CHECK constraint; `Product::adjustStock` atomic guard; both verified |
+| QA-0.8 | CSRF protection on all forms; all output Blade-escaped; no raw SQL with concatenated input | §21 | [BUILT] — framework defaults; `stock_quantity` excluded from fillable so it can never be mass-assigned |
+| QA-0.9 | Seeder creates: admin + cashier + walk-in customer + settings row | §24 | [BUILT] — `admin@pos.test` / `cashier@pos.test` (`password`), walk-in customer, settings singleton |
+| QA-0.10 | `.env`, `database/database.sqlite`, `node_modules`, uploaded images gitignored; no secrets committed | §21 | [BUILT] — `git check-ignore` verified; repo initialized |
+
+## Verification
+
+- **0.2:** `php artisan migrate:fresh --seed` clean on fresh clone; inspect schema.
+- **0.4:** hit `/users` as cashier → 403.
+- **0.6/0.7:** code review + feature tests QA-10.x confirm transaction + no negative stock.
+
+---
+
+# Phase 1 — Design System & App Layout
+
+Professional theme shell before any module UI.
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-1.1 | Color tokens implemented in Tailwind config exactly per §4.2 palette (primary indigo, surfaces, borders, semantic colors) | §4.2 | [TODO] |
+| QA-1.2 | Figtree/Inter font stack loaded; tabular numerals on all money/qty displays | §4.1 | [TODO] |
+| QA-1.3 | App shell: sidebar nav (grouped, active-state, collapsible to icons <1280px, hamburger <768px) + top bar (search, store name, user avatar+role badge, shift indicator, logout) | §4.1, §4.3 | [TODO] |
+| QA-1.4 | One icon set only (Lucide or Heroicons outline); consistent sizes | §4.1 | [TODO] |
+| QA-1.5 | Reusable Blade components: button (primary/secondary/danger/ghost + loading/disabled), input+label+inline error, select, modal (focus-trap, ESC/backdrop close), toast, table (sticky header, badges, empty state, pagination), confirm-dialog, card, badge | §4.4 | [TODO] |
+| QA-1.6 | Toast/flash system wired: every redirect-with-status shows styled toast top-right, auto-dismiss ~4s | §4.4 | [TODO] |
+| QA-1.7 | Empty-state component used on every list page (icon + message + CTA) | §4.4 | [TODO] |
+| QA-1.8 | Breadcrumbs on nested pages; consistent `DD MMM YYYY` + `Rs 1,250.00` formatting helpers | §4.5 | [TODO] |
+| QA-1.9 | Login page: designed centered-card/split screen with store branding — no default scaffold look | §5.1 | [TODO] |
+| QA-1.10 | Responsive shell verified at 360 / 768 / 1280 / 1920px: no horizontal scroll, touch targets ≥44px | §4.3 | [TODO] |
+
+## Verification
+
+- **1.5:** every later-phase form/table uses components, not ad-hoc markup.
+- **1.10:** devtools device toolbar pass on dashboard + a list page at each width.
+
+---
+
+# Phase 2 — Authentication & User Management
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-2.1 | Login validates: email required+valid+≤255, password required+8–72; generic error on failure (no email/password hint) | §5.1 | [TODO] |
+| QA-2.2 | Login rate-limited: 5 attempts/min per IP+email → lockout message | §5.1 | [TODO] |
+| QA-2.3 | Role redirect: admin → dashboard, cashier → POS; logout works; guest blocked from app routes | §5.1, §2 | [TODO] |
+| QA-2.4 | User CRUD (admin): name req 2–100 letters/spaces; email req valid unique ≤255; phone nullable digits 10–15; role req admin\|cashier; password req-on-create min 8 letter+number confirmed, nullable-on-edit | §5.2 | [TODO] |
+| QA-2.5 | Admin cannot deactivate/delete own account; ≥1 active admin always exists (enforced, tested) | §5.2 | [TODO] |
+| QA-2.6 | User with sales history → deactivates, never deleted; sales keep `user_id` | §5.2 | [TODO] |
+| QA-2.7 | Deactivated user cannot log in → clear message | §5.2 | [TODO] |
+| QA-2.8 | All validation errors show inline under fields, input preserved via `old()` | §4.5 | [TODO] |
+
+## Verification
+
+- **2.2:** 6 bad logins → throttled response.
+- **2.5:** attempt self-deactivate via UI + direct request → both rejected.
+
+---
+
+# Phase 3 — Master Data (Categories, Suppliers, Customers)
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-3.1 | Category CRUD: name req 2–50 unique case-insensitive; description nullable ≤255; is_active | §7 | [TODO] |
+| QA-3.2 | Delete category with products → blocked, error shows product count | §7 | [TODO] |
+| QA-3.3 | Supplier CRUD: name req 2–100; company ≤100; phone req digits 10–15 unique; email nullable valid ≤255; address ≤255 | §9 | [TODO] |
+| QA-3.4 | Supplier balance computed (purchased − paid) shown as badge; supplier detail lists their purchases | §9 | [TODO] |
+| QA-3.5 | Delete supplier with purchases → blocked → deactivate | §9 | [TODO] |
+| QA-3.6 | Customer CRUD: name req 2–100; phone req digits 10–15 unique; email nullable valid; address ≤255 | §11 | [TODO] |
+| QA-3.7 | Walk-in customer seeded and is default selection in POS | §11 | [TODO] |
+| QA-3.8 | Customer detail page: purchase history + total spent | §11 | [TODO] |
+| QA-3.9 | All three lists: paginated 15/page, search, empty states, styled badges | §4.4 | [TODO] |
+
+## Verification
+
+- **3.2/3.5:** create related record then attempt delete → blocked with count.
+- **3.4:** after a partial-paid purchase, supplier shows correct due badge.
+
+---
+
+# Phase 4 — Products & Stock Management
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-4.1 | Product create validates all fields: name 2–150; sku 3–30 alnum+dash unique; barcode nullable 8–20 digits unique; category req exists; prices numeric 0–999999.99 2dp; sale_price ≥ purchase_price; stock int 0–999999; reorder int 0–99999; unit in enum; image jpg/png/webp ≤2MB; description ≤500 | §8.1 | [TODO] |
+| QA-4.2 | `stock_quantity` read-only after create — not in edit form, not fillable via request | §8.1 | [TODO] |
+| QA-4.3 | Product delete blocked when in any sale/purchase → deactivate instead | §8.1 | [TODO] |
+| QA-4.4 | Image upload with preview + delete; placeholder icon when absent; shown in grid/POS | §8.1 | [TODO] |
+| QA-4.5 | Product list: search name/SKU/barcode (debounced), category filter, stock-status filter (all/low/out), color badges red/amber/green, paginate 15 | §8.3 | [TODO] |
+| QA-4.6 | Low-stock (≤ reorder) and out-of-stock (0) queries correct; used by dashboard/POS/reports | §8.1 | [TODO] |
+| QA-4.7 | Stock adjustment: type add\|subtract, qty int ≥1, reason req 3–255; atomic stock update; subtract can't go negative | §8.2 | [TODO] |
+| QA-4.8 | Adjustment history viewable per product with user + timestamp | §8.2 | [TODO] |
+| QA-4.9 | Cashier sees products/stock but NOT purchase_price anywhere (UI + API) | §2 | [TODO] |
+
+## Verification
+
+- **4.2:** PATCH with `stock_quantity` in payload → ignored/rejected.
+- **4.9:** cashier product page source/network → no cost value.
+
+---
+
+# Phase 5 — Purchases / Stock-In
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-5.1 | Purchase form: supplier select, date req not-future, dynamic item rows (autocomplete product picker, qty, unit cost prefilled editable), live per-row subtotal + sticky grand total | §10 | [TODO] |
+| QA-5.2 | Validation: ≥1 item row; product req+exists+active; no duplicate product in one purchase; qty int 1–99999; unit_cost 0–999999.99; paid_amount 0–total; reference_no ≤50; note ≤255 | §10 | [TODO] |
+| QA-5.3 | Submit in one transaction: purchase + items + stock increment + supplier balance; total recomputed server-side (client total ignored) | §10, §0.6 | [TODO] |
+| QA-5.4 | Status derived correctly: paid\|partial\|due; due added to supplier balance | §10 | [TODO] |
+| QA-5.5 | Purchase list: paginated, filter by supplier + date range + status; detail page with items | §10 | [TODO] |
+| QA-5.6 | Cancel purchase (admin): reverses stock + balance; blocked if any product stock would go negative; status → cancelled | §10 | [TODO] |
+| QA-5.7 | Tamper test: forge request with wrong client-computed total → server total saved | §10 | [TODO] |
+
+## Verification
+
+- **5.3:** buy 10 units → product stock +10 in same transaction (kill mid-way in test → nothing partial).
+- **5.6:** cancel after selling some of purchased stock → blocked.
+
+---
+
+# Phase 6 — POS / Sales Screen (Core)
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-6.1 | POS layout per §12.1: sticky search, category chips, product grid (image/name/price/stock badge), cart panel (customer, items, totals, payment) | §12.1 | [TODO] |
+| QA-6.2 | Search by name/SKU/barcode <500ms; Enter adds first result; out-of-stock card visually disabled + non-addable | §12.1, §21 | [TODO] |
+| QA-6.3 | Cart: click adds qty 1, repeat increments; qty steppers + direct input; remove line; clear-all with confirm | §12.2 | [TODO] |
+| QA-6.4 | Customer selector (default Walk-in) + quick-add modal (name + phone) without leaving screen | §11 | [TODO] |
+| QA-6.5 | Discount: flat\|percent toggle; percent ≤100; flat ≤ subtotal; live total update | §12.3 | [TODO] |
+| QA-6.6 | Payment method cash\|card\|mobile; cash shows tendered input + live change due | §12.2 | [TODO] |
+| QA-6.7 | Server-side checkout validation ALL fields per §12.3 — including unit_price recomputed from DB (client price ignored) | §12.3 | [TODO] |
+| QA-6.8 | Checkout transaction: re-check stock → insert sale+items → decrement stock → assign invoice `INV-YYYY-NNNNNN` sequential+unique → link `shift_id` | §12.2 | [TODO] |
+| QA-6.9 | Totals correct: subtotal, discount, tax on (subtotal−discount), grand_total rounded 2dp, change_due | §12.4 | [TODO] |
+| QA-6.10 | Edge: stock changed between add-to-cart and checkout → rejected naming product | §12.5 | [TODO] |
+| QA-6.11 | Edge: duplicate product lines rejected; zero/negative totals rejected; tendered < total rejected | §12.5, §12.3 | [TODO] |
+| QA-6.12 | Double-submit prevented: button disables on submit + `invoice_no` unique constraint | §12.5 | [TODO] |
+| QA-6.13 | Receipt page: store header, invoice no, datetime, cashier, customer, itemized lines, all totals, tendered/change, footer | §14.2 | [TODO] |
+| QA-6.14 | Print CSS: 80mm thermal layout + A4 invoice variant; print button hides nav | §14.2 | [TODO] |
+| QA-6.15 | Tablet: <1280px cart becomes slide-over toggled by floating "Cart (n)" button; full POS usable at 768px | §4.3, §12.1 | [TODO] |
+| QA-6.16 | Keyboard: Enter adds, F2 focuses payment, Del removes line; shortcuts documented on screen | §4.5 | [TODO] |
+
+## Verification
+
+- **6.7:** curl forged sale with `unit_price=0.01` → billed at DB price.
+- **6.8/6.10:** two-tab race on last unit → second checkout fails cleanly.
+- **6.9:** worked example incl. % discount + tax → matches hand calculation.
+
+---
+
+# Phase 7 — Held Sales, Returns, Expenses, Shifts
+
+## Held Sales
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-7.1 | "Hold" saves cart snapshot (customer+items+discount) with optional ref ≤100; cart clears | §13 | [TODO] |
+| QA-7.2 | Held list: note, time, item count; Resume restores cart + deletes hold; Discard deletes | §13 | [TODO] |
+| QA-7.3 | Holds take NO stock; stock re-validated at real checkout; >24h holds flagged | §13 | [TODO] |
+| QA-7.4 | Cashier sees only own holds; admin sees all | §13 | [TODO] |
+
+## Sales History & Returns
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-7.5 | Sales list: invoice no, datetime, customer, cashier, items, total, payment + status badges; filters date-range/payment/status/cashier; search by invoice or phone | §14.1 | [TODO] |
+| QA-7.6 | Cashier sees own sales only; admin sees all | §14.1 | [TODO] |
+| QA-7.7 | Reprint receipt from history | §14.2 | [TODO] |
+| QA-7.8 | Return (admin only): reason req 3–255 → transaction: status=returned, stock restored, returned_at/returned_by set | §14.3 | [TODO] |
+| QA-7.9 | Returned sale: excluded from revenue reports, visible with badge, cannot return twice | §14.3 | [TODO] |
+
+## Expenses
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-7.10 | Expense CRUD (admin): title 3–150; category in enum rent\|utilities\|supplies\|salary\|maintenance\|other; amount 0.01–999999.99; date req not-future; note ≤255 | §15 | [TODO] |
+| QA-7.11 | Expense list: monthly total header, category badges, date filter | §15 | [TODO] |
+
+## Shifts
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-7.12 | Open shift: opening_cash req numeric 0–999999.99; only one open shift per cashier (DB + UI enforced); cashier prompted to open before first sale | §16 | [TODO] |
+| QA-7.13 | Sales attach `shift_id`; shift detail lists its sales | §16 | [TODO] |
+| QA-7.14 | Close shift: counted_cash req ≥0 → expected = opening + cash sales − cash returns; difference shown over/short badge; closing_note ≤255 | §16 | [TODO] |
+| QA-7.15 | Shift history: cashier own, admin all; top bar shows open-shift indicator | §16 | [TODO] |
+
+## Verification
+
+- **7.8:** return sale of 5 units → product stock +5, sale flagged, revenue report drops it.
+- **7.14:** open with 5000, one cash sale 1200 → expected 6200; count 6000 → difference −200 badge.
+- **7.12:** second open-shift request → 422.
+
+---
+
+# Phase 8 — Dashboard & Reports
+
+## Dashboard
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-8.1 | Admin stat cards: today sales, today invoices, month sales, today expenses, low-stock count, out-of-stock count, open shift status | §6 | [TODO] |
+| QA-8.2 | Top-5 products (30d), recent-5 sales, 7-day sales chart (Chart.js/ApexCharts) | §6 | [TODO] |
+| QA-8.3 | Cashier view: own today sales/invoices, own shift summary, POS link, own recent sales | §6 | [TODO] |
+| QA-8.4 | All figures from aggregate queries; no N+1; dashboard < 2s | §21 | [TODO] |
+
+## Reports
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-8.5 | Shared report shell: date-range filter (default today), stat header, printable layout, generated-at stamp | §17 | [TODO] |
+| QA-8.6 | Filter validation: start req ≤ end; end req not-future | §17 | [TODO] |
+| QA-8.7 | Daily Sales report: invoices, gross, discount, tax, net per day | §17 | [TODO] |
+| QA-8.8 | Sales by Product: qty + revenue, sortable | §17 | [TODO] |
+| QA-8.9 | Sales by Cashier report (admin) | §17 | [TODO] |
+| QA-8.10 | Simple Profit: revenue − qty×purchase_price per product/day | §17 | [TODO] |
+| QA-8.11 | Stock report: on-hand, value at cost + at sale price | §17 | [TODO] |
+| QA-8.12 | Low-stock report | §17 | [TODO] |
+| QA-8.13 | Purchase report: per supplier totals, paid vs due | §17 | [TODO] |
+| QA-8.14 | Expense report: per category + total in range | §17 | [TODO] |
+| QA-8.15 | Shift report: opening/expected/counted/difference | §17 | [TODO] |
+| QA-8.16 | Net Summary: net sales − expenses | §17 | [TODO] |
+| QA-8.17 | Cashier blocked from all reports (403); purchase cost never exposed to cashier | §2 | [TODO] |
+
+## Verification
+
+- **8.7/8.16:** seed known figures → each report total matches SQL hand-check.
+- **8.17:** every `/reports/*` URL as cashier → 403.
+
+---
+
+# Phase 9 — Settings & Profile
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-9.1 | Settings form (admin): store_name 2–100; address ≤255; phone digits 10–15; logo image ≤1MB; currency_symbol 1–5; tax_rate 0–100; receipt_footer ≤150 | §18 | [TODO] |
+| QA-9.2 | Settings consumed everywhere: sidebar/receipt show name+logo, currency formats all money, tax_rate drives checkout, footer on receipt | §18 | [TODO] |
+| QA-9.3 | Profile: name 2–100, phone 10–15, avatar ≤1MB; email not editable | §19 | [TODO] |
+| QA-9.4 | Password change: current password verified; new min 8 letter+number confirmed; wrong current → error | §19 | [TODO] |
+
+## Verification
+
+- **9.2:** change currency symbol + tax → POS totals + receipts reflect it.
+
+---
+
+# Phase 10 — Testing, Responsive QA & Polish
+
+## Feature tests (PHPUnit)
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-10.1 | Auth tests: login ok/fail, role redirect, deactivated blocked, throttle | §23 | [TODO] |
+| QA-10.2 | Authorization tests: cashier 403 on every admin route (parameterized) | §23 | [TODO] |
+| QA-10.3 | Validation tests: duplicate SKU, sale_price<purchase_price, bad emails/phones, all boundary rules | §23 | [TODO] |
+| QA-10.4 | Purchase tests: stock+, balance, paid>total rejected, cancel reversal | §23 | [TODO] |
+| QA-10.5 | Sale tests: stock−, totals math, oversell rejected, invoice unique/sequential, discount math, tendered<total rejected, race on last item | §23 | [TODO] |
+| QA-10.6 | Hold tests: save/resume/discard, no stock movement on hold | §23 | [TODO] |
+| QA-10.7 | Return tests: stock restored, double-return rejected | §23 | [TODO] |
+| QA-10.8 | Adjustment tests: can't go negative | §23 | [TODO] |
+| QA-10.9 | Shift tests: one open per cashier, expected-cash math, close difference | §23 | [TODO] |
+| QA-10.10 | Expense validation tests | §23 | [TODO] |
+| QA-10.11 | Stock invariant test: opening + purchases + adjustments − sales + returns == current stock | §25 | [TODO] |
+
+## Manual / UI QA
+
+| ID | Ticket | Spec | Status |
+|---|---|---|---|
+| QA-10.12 | Responsive pass at 360/768/1280/1920 on every page; POS fully usable on 768px tablet | §4.3, §25 | [TODO] |
+| QA-10.13 | Print check: receipt on 80mm + A4 variants | §14.2 | [TODO] |
+| QA-10.14 | UX checklist: toasts fire, empty states present, buttons disable on submit, confirm dialogs on all destructive actions, inline errors everywhere | §4.4, §4.5 | [TODO] |
+| QA-10.15 | Keyboard shortcuts verified (Enter/F2/Del) | §4.5 | [TODO] |
+| QA-10.16 | No 500 on any malformed input — fuzz every form | §25 | [TODO] |
+| QA-10.17 | Full demo seed: 6 categories, 24 products (3 low/1 out, images), 3 suppliers, 5 customers + walk-in, 2–3 purchases, ~20 sales over 7 days, 2 expenses, 1 closed + 1 open shift | §24 | [TODO] |
+| QA-10.18 | Cashier completes cash sale end-to-end < 1 minute (timed) | §25 | [TODO] |
+| QA-10.19 | Fresh-clone verification: clone → setup commands → login → make sale | §25 | [TODO] |
+| QA-10.20 | Design pass: no default-scaffold look; consistent theme/palette/spacing/typography across all screens | §4 | [TODO] |
+
+## Verification
+
+- **10.x:** `php artisan test` green; manual checklist signed off at each breakpoint.
+- **10.18:** timed run of search→add→customer→cash→print.
+
+---
+
+## Ticket totals
+
+| Phase | Tickets | Focus |
+|-------|---------|-------|
+| 0 | 10 | Foundation & hard rules |
+| 1 | 10 | Design system & shell |
+| 2 | 8 | Auth & users |
+| 3 | 9 | Master data |
+| 4 | 9 | Products & stock |
+| 5 | 7 | Purchases |
+| 6 | 16 | POS & sales |
+| 7 | 15 | Holds, returns, expenses, shifts |
+| 8 | 17 | Dashboard & reports |
+| 9 | 4 | Settings & profile |
+| 10 | 20 | Tests, responsive, polish |
+| **Total** | **125** | |
