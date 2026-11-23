@@ -24,7 +24,14 @@ class Setting extends Model
      */
     public static function current(): self
     {
-        return Cache::rememberForever(self::CACHE_KEY, fn () => static::firstOrFail());
+        try {
+            return Cache::rememberForever(self::CACHE_KEY, fn () => static::firstOrFail());
+        } catch (\Throwable) {
+            // Stale/corrupt serialized entry — drop it and refetch.
+            Cache::forget(self::CACHE_KEY);
+
+            return static::firstOrFail();
+        }
     }
 
     public static function flushCache(): void

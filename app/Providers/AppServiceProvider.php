@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Share store settings with every view as $store.
+        \Illuminate\Support\Facades\View::composer('*', function ($view) {
+            $view->with('store', \App\Models\Setting::current());
+        });
     }
 }

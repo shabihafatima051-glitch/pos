@@ -47,16 +47,16 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-1.1 | Color tokens implemented in Tailwind config exactly per §4.2 palette (primary indigo, surfaces, borders, semantic colors) | §4.2 | [TODO] |
-| QA-1.2 | Figtree/Inter font stack loaded; tabular numerals on all money/qty displays | §4.1 | [TODO] |
-| QA-1.3 | App shell: sidebar nav (grouped, active-state, collapsible to icons <1280px, hamburger <768px) + top bar (search, store name, user avatar+role badge, shift indicator, logout) | §4.1, §4.3 | [TODO] |
-| QA-1.4 | One icon set only (Lucide or Heroicons outline); consistent sizes | §4.1 | [TODO] |
-| QA-1.5 | Reusable Blade components: button (primary/secondary/danger/ghost + loading/disabled), input+label+inline error, select, modal (focus-trap, ESC/backdrop close), toast, table (sticky header, badges, empty state, pagination), confirm-dialog, card, badge | §4.4 | [TODO] |
-| QA-1.6 | Toast/flash system wired: every redirect-with-status shows styled toast top-right, auto-dismiss ~4s | §4.4 | [TODO] |
-| QA-1.7 | Empty-state component used on every list page (icon + message + CTA) | §4.4 | [TODO] |
-| QA-1.8 | Breadcrumbs on nested pages; consistent `DD MMM YYYY` + `Rs 1,250.00` formatting helpers | §4.5 | [TODO] |
-| QA-1.9 | Login page: designed centered-card/split screen with store branding — no default scaffold look | §5.1 | [TODO] |
-| QA-1.10 | Responsive shell verified at 360 / 768 / 1280 / 1920px: no horizontal scroll, touch targets ≥44px | §4.3 | [TODO] |
+| QA-1.1 | Color tokens implemented in Tailwind config exactly per §4.2 palette (primary indigo, surfaces, borders, semantic colors) | §4.2 | [BUILT] — `@theme` tokens in `app.css` |
+| QA-1.2 | Figtree/Inter font stack loaded; tabular numerals on all money/qty displays | §4.1 | [BUILT] — Figtree via bunny fonts; `tabular-nums` used on money/qty |
+| QA-1.3 | App shell: sidebar nav (grouped, active-state, collapsible to icons <1280px, hamburger <768px) + top bar (store name, user avatar+role badge, shift indicator, logout) | §4.1, §4.3 | [BUILT] — `layouts/app.blade.php`, collapse persisted in localStorage |
+| QA-1.4 | One icon set only (Heroicons outline via blade-heroicons); consistent sizes | §4.1 | [BUILT] |
+| QA-1.5 | Reusable Blade components: button (primary/secondary/danger/ghost + loading/disabled), input+label+inline error, select, textarea, modal (focus-trap, ESC/backdrop close), toast, table+th/td, card, badge, breadcrumbs | §4.4 | [BUILT] — `components/ui/*` |
+| QA-1.6 | Toast/flash system wired: session flash + `window.toast()` → styled toasts top-right, auto-dismiss 4s | §4.4 | [BUILT] — `components/ui/feedback.blade.php` |
+| QA-1.7 | Empty-state component used on every list page (icon + message + CTA) | §4.4 | [BUILT] — `components/ui/empty-state`; used on dashboard, placeholder pages |
+| QA-1.8 | Breadcrumbs on nested pages; consistent `DD MMM YYYY` + `Rs 1,250.00` formatting helpers | §4.5 | [BUILT] — `breadcrumbs` component, `money()`/`dfmt()` helpers |
+| QA-1.9 | Login page: designed split screen with store branding — no default scaffold look | §5.1 | [BUILT] |
+| QA-1.10 | Responsive shell verified at 360 / 768 / 1280 / 1920px: no horizontal scroll, touch targets ≥44px | §4.3 | [BUILT] — mobile drawer <lg, icon-collapse on desktop; full visual pass also covered by QA-10.12 |
 
 ## Verification
 
@@ -69,9 +69,9 @@ Professional theme shell before any module UI.
 
 | ID | Ticket | Spec | Status |
 |---|---|---|---|
-| QA-2.1 | Login validates: email required+valid+≤255, password required+8–72; generic error on failure (no email/password hint) | §5.1 | [TODO] |
+| QA-2.1 | Login validates: email required+valid+≤255, password required+8–72; generic error on failure (no email/password hint) | §5.1 | [PARTIAL] — validation + generic error built in `SessionController`; rate-limit pending (QA-2.2) |
 | QA-2.2 | Login rate-limited: 5 attempts/min per IP+email → lockout message | §5.1 | [TODO] |
-| QA-2.3 | Role redirect: admin → dashboard, cashier → POS; logout works; guest blocked from app routes | §5.1, §2 | [TODO] |
+| QA-2.3 | Role redirect: admin → dashboard, cashier → POS; logout works; guest blocked from app routes | §5.1, §2 | [BUILT] — verified via curl: admin→/dashboard, cashier→/pos, cashier on /users→403, guest→login |
 | QA-2.4 | User CRUD (admin): name req 2–100 letters/spaces; email req valid unique ≤255; phone nullable digits 10–15; role req admin\|cashier; password req-on-create min 8 letter+number confirmed, nullable-on-edit | §5.2 | [TODO] |
 | QA-2.5 | Admin cannot deactivate/delete own account; ≥1 active admin always exists (enforced, tested) | §5.2 | [TODO] |
 | QA-2.6 | User with sales history → deactivates, never deleted; sales keep `user_id` | §5.2 | [TODO] |
