@@ -8,15 +8,8 @@
 @endsection
 
 @section('content')
-<x-ui.card class="max-w-2xl">
-    @if ($errors->any())
-        <div class="mb-5 rounded-lg border border-danger-100 bg-danger-50 p-3.5">
-            <ul class="list-inside list-disc space-y-0.5 text-sm text-danger-700">
-                @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-            </ul>
-        </div>
-    @endif
-    <form method="POST" action="{{ route('stock-adjustments.store') }}" class="space-y-5">
+<x-ui.card>
+    <form x-validate method="POST" action="{{ route('stock-adjustments.store') }}" class="space-y-5">
         @csrf
 
         <x-ui.select label="Product" name="product_id" required
@@ -41,7 +34,7 @@
             :value="1" step="1" min="1" />
 
         <x-ui.input label="Reason" name="reason" required
-            placeholder="e.g. Damaged in transit" hint="3–255 characters" />
+            placeholder="e.g. Damaged in transit" hint="3–255 characters"  minlength="3" maxlength="255" />
 
         <div class="flex justify-end gap-2">
             <x-ui.button variant="secondary" href="{{ route('stock-adjustments.index') }}">Cancel</x-ui.button>

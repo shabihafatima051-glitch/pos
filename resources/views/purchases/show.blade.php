@@ -59,7 +59,7 @@
         @if ($purchase->status !== 'cancelled')
             <x-ui.card>
                 <p class="mb-3 text-sm text-slate-600">Cancelling reverses the stock increase and clears the supplier balance for this purchase.</p>
-                <form method="POST" action="{{ route('purchases.cancel', $purchase) }}"
+                <form x-validate method="POST" action="{{ route('purchases.cancel', $purchase) }}"
                       data-confirm="Cancel this purchase? Stock will be reduced by the purchased quantities.">
                     @csrf
                     <x-ui.button type="submit" variant="danger" class="w-full">

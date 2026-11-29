@@ -10,11 +10,11 @@
 @section('content')
 @if (! $openShift)
     <x-ui.card class="mb-4 border-l-4 border-l-warning-500">
-        <form method="POST" action="{{ route('shifts.store') }}" class="flex flex-wrap items-end gap-3">
+        <form x-validate method="POST" action="{{ route('shifts.store') }}" class="flex flex-wrap items-end gap-3">
             @csrf
             <div class="min-w-48 flex-1">
                 <x-ui.input label="Opening cash in drawer" name="opening_cash" type="number" required
-                    step="0.01" min="0" max="999999.99" value="0" />
+                    step="0.01" min="0" max="999999.99" value="0"  />
             </div>
             <x-ui.button type="submit"><x-heroicon-o-play class="h-4 w-4" /> Open Shift</x-ui.button>
         </form>

@@ -8,16 +8,9 @@
 @endsection
 
 @section('content')
-<x-ui.card class="mx-auto max-w-xl" x-data="{ preview: '{{ $user->avatar ? Storage::url($user->avatar) : '' }}' }">
-    @if ($errors->any())
-        <div class="mb-5 rounded-lg border border-danger-100 bg-danger-50 p-3.5">
-            <ul class="list-inside list-disc space-y-0.5 text-sm text-danger-700">
-                @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-            </ul>
-        </div>
-    @endif
+<x-ui.card x-data="{ preview: '{{ $user->avatar ? Storage::url($user->avatar) : '' }}' }">
 
-    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-5">
+    <form x-validate method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-5">
         @csrf @method('PUT')
 
         <div>
@@ -34,9 +27,9 @@
             @error('avatar')<p class="mt-1.5 text-sm text-danger-600">{{ $message }}</p>@enderror
         </div>
 
-        <x-ui.input label="Name" name="name" required :value="$user->name" />
+        <x-ui.input label="Name" name="name" required :value="$user->name"  minlength="2" maxlength="50"  hint="Max 50 characters" />
         <x-ui.input label="Email" name="email" :value="$user->email" disabled hint="Email is your login identity — it can't be changed" />
-        <x-ui.input label="Phone" name="phone" :value="$user->phone" placeholder="10–15 digits" />
+        <x-ui.input label="Phone" name="phone" :value="$user->phone" pattern="[0-9]{10,15}" placeholder="10–15 digits" />
 
         <div class="border-t border-slate-200 pt-5">
             <h3 class="mb-4 text-sm font-semibold text-slate-900">Change password</h3>
@@ -44,7 +37,7 @@
                 <x-ui.input label="Current password" name="current_password" type="password" autocomplete="current-password"
                     hint="Required only when setting a new password" />
                 <x-ui.input label="New password" name="new_password" type="password" autocomplete="new-password"
-                    hint="Min 8 characters, at least one letter and one number" />
+                    hint="Min 8 characters, at least one letter and one number"  minlength="8" />
                 <x-ui.input label="Confirm new password" name="new_password_confirmation" type="password" autocomplete="new-password" />
             </div>
         </div>

@@ -92,7 +92,7 @@ class SaleRequest extends FormRequest
             if ($this->payment_method === Sale::PAYMENT_CASH
                 && (float) $this->amount_tendered < $grand - 0.001) {
                 $v->errors()->add('amount_tendered',
-                    'Amount tendered cannot be less than the total of '.number_format($grand, 2).'.');
+                    'Amount received cannot be less than the total of '.number_format($grand, 2).'.');
             }
         });
     }
@@ -102,7 +102,7 @@ class SaleRequest extends FormRequest
         return [
             'items.*.product_id.distinct' => 'The same product cannot appear twice in one sale — merge the quantities.',
             'items.required' => 'The cart is empty.',
-            'amount_tendered.required_if' => 'Enter the amount tendered for cash payments.',
+            'amount_tendered.required_if' => 'Enter the amount received for cash payments.',
         ];
     }
 }

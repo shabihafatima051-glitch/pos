@@ -11,15 +11,8 @@
 <div x-data="purchaseForm(@js($products))">
 
 <x-ui.card>
-    @if ($errors->any())
-        <div class="mb-5 rounded-lg border border-danger-100 bg-danger-50 p-3.5">
-            <ul class="list-inside list-disc space-y-0.5 text-sm text-danger-700">
-                @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-            </ul>
-        </div>
-    @endif
 
-    <form method="POST" action="{{ route('purchases.store') }}" x-on:submit="if (!items.length) { $event.preventDefault(); window.toast('Add at least one item', 'warning'); }">
+    <form x-validate method="POST" action="{{ route('purchases.store') }}" x-on:submit="if (!items.length) { $event.preventDefault(); window.toast('Add at least one item', 'warning'); }">
         @csrf
 
         <div class="grid gap-5 sm:grid-cols-3">
@@ -110,6 +103,9 @@
                 </table>
             </div>
             @error('items')<p class="mt-1.5 text-sm text-danger-600">{{ $message }}</p>@enderror
+            @foreach ($errors->get('items.*') as $msgs)
+                <p class="mt-1.5 text-sm text-danger-600">{{ $msgs[0] }}</p>
+            @endforeach
         </div>
 
         {{-- Totals footer --}}

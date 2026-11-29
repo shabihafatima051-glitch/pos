@@ -39,11 +39,11 @@
 
         @if ($shift->isOpen())
             <x-ui.card title="Close shift">
-                <form method="POST" action="{{ route('shifts.close', $shift) }}" class="space-y-4">
+                <form x-validate method="POST" action="{{ route('shifts.close', $shift) }}" class="space-y-4">
                     @csrf
                     <x-ui.input label="Counted cash in drawer" name="counted_cash" type="number" required
                         step="0.01" min="0" :hint="'Expected: '.money($shift->expectedCash())" />
-                    <x-ui.input label="Closing note" name="closing_note" placeholder="Optional" />
+                    <x-ui.input label="Closing note" name="closing_note" placeholder="Optional"  maxlength="255" />
                     <x-ui.button type="submit" variant="danger" class="w-full">Close Shift</x-ui.button>
                 </form>
             </x-ui.card>

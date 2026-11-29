@@ -30,7 +30,7 @@
                 — {{ $sale->return_reason }}
             </p>
         @else
-            <form method="POST" action="{{ route('sales.return', $sale) }}" class="flex flex-wrap items-end gap-3"
+            <form x-validate method="POST" action="{{ route('sales.return', $sale) }}" class="flex flex-wrap items-end gap-3"
                   data-confirm="Return this sale? All items will be restocked.">
                 @csrf
                 <div class="min-w-64 flex-1">
@@ -93,7 +93,7 @@
                 <div class="flex justify-between border-t border-slate-300 pt-1.5 text-base font-bold"><dt>Total</dt><dd class="tabular-nums">{{ money($sale->grand_total) }}</dd></div>
                 <div class="flex justify-between"><dt class="text-slate-500">Paid via</dt><dd class="capitalize">{{ $sale->payment_method }}</dd></div>
                 @if ($sale->amount_tendered)
-                    <div class="flex justify-between"><dt class="text-slate-500">Tendered</dt><dd class="tabular-nums">{{ money($sale->amount_tendered) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-500">Received</dt><dd class="tabular-nums">{{ money($sale->amount_tendered) }}</dd></div>
                     <div class="flex justify-between"><dt class="text-slate-500">Change</dt><dd class="tabular-nums">{{ money($sale->change_due) }}</dd></div>
                 @endif
             </dl>
@@ -135,7 +135,7 @@
             <div class="flex justify-between"><span>Tax</span><span>{{ number_format($sale->tax_amount, 2) }}</span></div>
         @endif
         <div class="flex justify-between text-sm font-bold"><span>TOTAL</span><span>{{ $store->currency_symbol }} {{ number_format($sale->grand_total, 2) }}</span></div>
-        <div class="flex justify-between"><span>{{ ucfirst($sale->payment_method) }}</span>
+        <div class="flex justify-between"><span>Received ({{ ucfirst($sale->payment_method) }})</span>
             @if ($sale->amount_tendered)<span>{{ number_format($sale->amount_tendered, 2) }}</span>@endif</div>
         @if ($sale->change_due)
             <div class="flex justify-between"><span>Change</span><span>{{ number_format($sale->change_due, 2) }}</span></div>

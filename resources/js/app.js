@@ -77,6 +77,54 @@ Alpine.data('confirmDialog', () => ({
     },
 }));
 
+/**
+ * Live form validation — put x-validate on a <form>.
+ * Fields validate on blur, and re-validate live while the user fixes them.
+ * Uses native constraint validation (required/type/min/pattern) so messages
+ * match the HTML attributes; errors render inline under the field.
+ */
+const liveError = (field, message) => {
+    let msg = field.parentElement.querySelector(':scope > .live-error');
+    if (!message) {
+        msg?.remove();
+        field.classList.remove('border-danger-500');
+        field.classList.add('border-slate-300');
+        field.removeAttribute('aria-invalid');
+        return;
+    }
+    if (!msg) {
+        msg = document.createElement('p');
+        msg.className = 'live-error mt-1.5 text-sm text-danger-600';
+        field.insertAdjacentElement('afterend', msg);
+    }
+    msg.textContent = message;
+    field.classList.add('border-danger-500');
+    field.classList.remove('border-slate-300');
+    field.setAttribute('aria-invalid', 'true');
+};
+
+const validateField = (field) => {
+    liveError(field, field.checkValidity() ? null : field.validationMessage);
+};
+
+Alpine.directive('validate', (el) => {
+    const fields = () => el.querySelectorAll(
+        'input[name]:not([type="hidden"]):not([type="file"]), select[name], textarea[name]'
+    );
+
+    fields().forEach((field) => {
+        field.addEventListener('blur', () => validateField(field));
+        field.addEventListener('input', () => {
+            if (field.getAttribute('aria-invalid') === 'true') validateField(field);
+        });
+        field.addEventListener('change', () => validateField(field));
+    });
+
+    el.addEventListener('submit', () => {
+        fields().forEach(validateField);
+    });
+});
+
 /** Prevent double-submit: disable submit buttons while a form is submitting. */
 document.addEventListener('submit', (e) => {
     const btn = e.target.querySelector('[type="submit"]');

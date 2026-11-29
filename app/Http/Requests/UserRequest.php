@@ -22,7 +22,7 @@ class UserRequest extends FormRequest
         $creating = $this->isMethod('post');
 
         return [
-            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s]+$/u'],
+            'name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s]+$/u'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
             'phone' => ['nullable', 'digits_between:10,15'],
             'role' => ['required', Rule::in(['admin', 'cashier'])],
@@ -33,6 +33,11 @@ class UserRequest extends FormRequest
             ],
             'is_active' => ['boolean'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['name.max' => 'Name is too long — keep it under 50 characters.'];
     }
 
     protected function prepareForValidation(): void

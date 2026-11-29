@@ -44,12 +44,12 @@
     ];
 @endphp
 
-<div x-data="{ collapsed: localStorage.getItem('sidebar') === '1', mobileOpen: false }"
-     x-init="$watch('collapsed', v => localStorage.setItem('sidebar', v ? '1' : '0'))">
+<div x-data="{ collapsed: localStorage.getItem('sidebar') === '1', mobileOpen: false, ready: false }"
+     x-init="$watch('collapsed', v => localStorage.setItem('sidebar', v ? '1' : '0')); $nextTick(() => ready = true)">
 
     {{-- ============ SIDEBAR (desktop) ============ --}}
-    <aside class="fixed inset-y-0 left-0 z-40 hidden flex-col bg-sidebar transition-[width] duration-200 lg:flex print:hidden"
-           :class="collapsed ? 'w-20' : 'w-64'">
+    <aside class="fixed inset-y-0 left-0 z-40 hidden flex-col bg-sidebar lg:flex print:hidden"
+           :class="[collapsed ? 'w-20' : 'w-64', ready && 'transition-[width] duration-200']">
 
         <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5" :class="collapsed && 'justify-center px-0'">
             @if ($store->store_logo)
@@ -156,7 +156,7 @@
     </div>
 
     {{-- ============ MAIN ============ --}}
-    <div class="flex min-h-screen flex-col transition-[padding] duration-200 print:pl-0" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
+    <div class="flex min-h-screen flex-col print:pl-0" :class="[collapsed ? 'lg:pl-20' : 'lg:pl-64', ready && 'transition-[padding] duration-200']">
 
         {{-- Top bar --}}
         <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 print:hidden">
@@ -205,7 +205,7 @@
                        class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                         <x-heroicon-o-user class="h-4 w-4 text-slate-400" /> Profile
                     </a>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form x-validate method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-danger-600 hover:bg-danger-50">
                             <x-heroicon-o-arrow-right-on-rectangle class="h-4 w-4" /> Log out

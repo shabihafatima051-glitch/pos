@@ -10,7 +10,7 @@
 @section('content')
 <x-ui.card :padding="false">
     <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <form method="GET" class="flex flex-1 items-center gap-2">
+        <form x-validate method="GET" class="flex flex-1 items-center gap-2">
             <input type="search" name="search" value="{{ reqstr('search') }}"
                    placeholder="Search name or phone…"
                    class="w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20">
@@ -52,7 +52,7 @@
                                 <x-heroicon-o-pencil-square class="h-4 w-4" />
                             </x-ui.button>
                             @if (! $customer->isWalkIn())
-                                <form method="POST" action="{{ route('customers.destroy', $customer) }}"
+                                <form x-validate method="POST" action="{{ route('customers.destroy', $customer) }}"
                                       data-confirm="Delete customer &quot;{{ $customer->name }}&quot;?">
                                     @csrf @method('DELETE')
                                     <x-ui.button type="submit" variant="ghost" size="sm" class="text-danger-600">

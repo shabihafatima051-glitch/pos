@@ -1,10 +1,10 @@
 {{-- Included by categories/create + edit; expects optional $category. --}}
 <div class="grid gap-5">
     <x-ui.input label="Name" name="name" required
-        :value="$category?->name" placeholder="e.g. Beverages" />
+        :value="$category?->name" placeholder="e.g. Beverages"  minlength="2" maxlength="50"  hint="Max 50 characters" />
 
     <x-ui.textarea label="Description" name="description"
-        :value="$category?->description" placeholder="Optional description" />
+        :value="$category?->description" placeholder="Optional description"  maxlength="255" />
 
     <label class="flex items-center gap-2.5">
         <input type="hidden" name="is_active" value="0">

@@ -8,16 +8,9 @@
 @endsection
 
 @section('content')
-<x-ui.card class="mx-auto max-w-xl" x-data="{ preview: '{{ $setting->store_logo ? Storage::url($setting->store_logo) : '' }}' }">
-    @if ($errors->any())
-        <div class="mb-5 rounded-lg border border-danger-100 bg-danger-50 p-3.5">
-            <ul class="list-inside list-disc space-y-0.5 text-sm text-danger-700">
-                @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-            </ul>
-        </div>
-    @endif
+<x-ui.card x-data="{ preview: '{{ $setting->store_logo ? Storage::url($setting->store_logo) : '' }}' }">
 
-    <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-5">
+    <form x-validate method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-5">
         @csrf @method('PUT')
 
         <div>
@@ -34,9 +27,9 @@
             @error('store_logo')<p class="mt-1.5 text-sm text-danger-600">{{ $message }}</p>@enderror
         </div>
 
-        <x-ui.input label="Store name" name="store_name" required :value="$setting->store_name" />
-        <x-ui.input label="Address" name="store_address" :value="$setting->store_address" placeholder="Optional" />
-        <x-ui.input label="Phone" name="store_phone" :value="$setting->store_phone" placeholder="10–15 digits" />
+        <x-ui.input label="Store name" name="store_name" required :value="$setting->store_name"  minlength="2" maxlength="50"  hint="Max 50 characters" />
+        <x-ui.input label="Address" name="store_address" :value="$setting->store_address" placeholder="Optional"  maxlength="255" />
+        <x-ui.input label="Phone" name="store_phone" :value="$setting->store_phone" pattern="[0-9]{10,15}" placeholder="10–15 digits" />
 
         <div class="grid gap-5 sm:grid-cols-2">
             <x-ui.input label="Currency symbol" name="currency_symbol" required :value="$setting->currency_symbol" maxlength="5" />

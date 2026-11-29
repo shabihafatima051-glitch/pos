@@ -82,7 +82,7 @@
         </div>
         <div x-show="paymentMethod === 'cash'" class="mt-2.5">
             <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-slate-600">Tendered</label>
+                <label class="text-xs font-medium text-slate-600">Cash received</label>
                 <input type="number" x-model="tendered" x-ref="tendered" min="0" step="0.01" placeholder="0.00"
                     class="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-right text-sm tabular-nums shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20">
             </div>

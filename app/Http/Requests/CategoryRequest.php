@@ -30,6 +30,11 @@ class CategoryRequest extends FormRequest
      * Case-insensitive uniqueness — the DB unique index alone is
      * case-sensitive on SQLite, so enforce it at the app level too.
      */
+    public function messages(): array
+    {
+        return ['name.max' => 'Category name is too long — keep it under 50 characters.'];
+    }
+
     public function withValidator($validator): void
     {
         $validator->after(function ($v) {

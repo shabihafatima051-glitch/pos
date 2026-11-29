@@ -14,10 +14,10 @@ class SettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'store_name' => ['required', 'string', 'min:2', 'max:100'],
+            'store_name' => ['required', 'string', 'min:2', 'max:50'],
             'store_address' => ['nullable', 'string', 'max:255'],
             'store_phone' => ['nullable', 'regex:/^\d{10,15}$/'],
-            'store_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'store_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'currency_symbol' => ['required', 'string', 'min:1', 'max:5'],
             'tax_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'receipt_footer' => ['nullable', 'string', 'max:150'],
@@ -26,6 +26,9 @@ class SettingRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['store_phone.regex' => 'The phone number must be 10–15 digits.'];
+        return [
+            'store_phone.regex' => 'The phone number must be 10–15 digits.',
+            'store_name.max' => 'Store name is too long — keep it under 50 characters.',
+        ];
     }
 }

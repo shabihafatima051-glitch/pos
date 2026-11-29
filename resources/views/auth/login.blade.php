@@ -49,7 +49,7 @@
             <h2 class="text-2xl font-bold text-slate-900">Welcome back</h2>
             <p class="mt-1 text-sm text-slate-500">Sign in to your account to continue.</p>
 
-            <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
+            <form x-validate method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
                 @csrf
 
                 <x-ui.input

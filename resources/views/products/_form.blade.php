@@ -1,7 +1,7 @@
 {{-- Included by products/create + edit; expects optional $product + $categories. --}}
 <div class="grid gap-5 sm:grid-cols-2">
     <x-ui.input label="Product name" name="name" required
-        :value="$product?->name" placeholder="e.g. Coca-Cola 500ml" />
+        :value="$product?->name" placeholder="e.g. Coca-Cola 500ml"  minlength="2" maxlength="50" hint="Max 50 characters" />
 
     <x-ui.select label="Category" name="category_id" required
         :options="$categories" :value="$product?->category_id"
@@ -15,11 +15,11 @@
         :value="$product?->barcode" placeholder="Optional, 8–20 digits" />
 
     <x-ui.input label="Purchase price" name="purchase_price" type="number" required
-        :value="$product?->purchase_price" step="0.01" min="0" placeholder="0.00" />
+        :value="$product?->purchase_price" step="0.01" min="0" placeholder="0.00"  max="999999.99" />
 
     <x-ui.input label="Sale price" name="sale_price" type="number" required
         :value="$product?->sale_price" step="0.01" min="0" placeholder="0.00"
-        hint="Must not be below purchase price" />
+        hint="Must not be below purchase price"  max="999999.99" />
 
     @if (! $product)
         <x-ui.input label="Opening stock" name="stock_quantity" type="number" required
@@ -38,7 +38,7 @@
 
     <x-ui.input label="Reorder level" name="reorder_level" type="number" required
         :value="$product?->reorder_level ?? 5" step="1" min="0"
-        hint="Alert when stock drops to this" />
+        hint="Alert when stock drops to this"  max="99999" />
 
     <x-ui.select label="Unit" name="unit" required
         :options="array_combine(\App\Models\Product::UNITS, \App\Models\Product::UNITS)"
@@ -60,11 +60,11 @@
                    class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-primary-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-700 hover:file:bg-primary-100">
         </div>
         @error('image')<p class="mt-1.5 text-sm text-danger-600">{{ $message }}</p>@enderror
-        <p class="mt-1.5 text-xs text-slate-500">jpg/png/webp, max 2 MB</p>
+        <p class="mt-1.5 text-xs text-slate-500">jpg/png/webp, max 10 MB</p>
     </div>
 
     <x-ui.textarea label="Description" name="description" class="sm:col-span-2"
-        :value="$product?->description" placeholder="Optional" :rows="2" />
+        :value="$product?->description" placeholder="Optional" :rows="2"  maxlength="500" />
 
     <label class="flex items-center gap-2.5 sm:col-span-2">
         <input type="hidden" name="is_active" value="0">

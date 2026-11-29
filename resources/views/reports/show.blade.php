@@ -10,7 +10,7 @@
 @section('content')
 {{-- Shared report chrome: filter + stamp + print --}}
 <div class="print:hidden mb-4 flex flex-wrap items-center justify-between gap-3">
-    <form method="GET" class="flex flex-wrap items-center gap-2">
+    <form x-validate method="GET" class="flex flex-wrap items-center gap-2">
         <input type="date" name="start_date" value="{{ $start->toDateString() }}"
             class="rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none">
         <span class="text-sm text-slate-400">to</span>

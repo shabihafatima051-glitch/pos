@@ -41,7 +41,7 @@
                     <x-ui.td align="right">
                         <div class="flex items-center justify-end gap-1">
                             <x-ui.button size="sm" href="{{ route('pos.index', ['held' => $hold->id]) }}">Resume</x-ui.button>
-                            <form method="POST" action="{{ route('held-sales.destroy', $hold) }}"
+                            <form x-validate method="POST" action="{{ route('held-sales.destroy', $hold) }}"
                                   data-confirm="Discard this held sale?">
                                 @csrf @method('DELETE')
                                 <x-ui.button type="submit" variant="ghost" size="sm" class="text-danger-600">Discard</x-ui.button>

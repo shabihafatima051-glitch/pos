@@ -18,7 +18,7 @@ class ProductRequest extends FormRequest
         $creating = $this->isMethod('post');
 
         return [
-            'name' => ['required', 'string', 'min:2', 'max:150'],
+            'name' => ['required', 'string', 'min:2', 'max:50'],
             'sku' => [
                 'required', 'string', 'min:3', 'max:30', 'regex:/^[A-Za-z0-9-]+$/',
                 Rule::unique('products')->withoutTrashed()->ignore($this->route('product')),
@@ -37,7 +37,7 @@ class ProductRequest extends FormRequest
                 : ['prohibited'],
             'reorder_level' => ['required', 'integer', 'min:0', 'max:99999'],
             'unit' => ['required', Rule::in(Product::UNITS)],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'description' => ['nullable', 'string', 'max:500'],
             'is_active' => ['boolean'],
         ];
@@ -51,6 +51,7 @@ class ProductRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.max' => 'Product name is too long — keep it under 50 characters (e.g. "Cola 330ml Can").',
             'sale_price.gte' => 'Sale price cannot be below purchase price.',
             'stock_quantity.prohibited' => 'Stock cannot be edited directly — use purchases or stock adjustments.',
         ];

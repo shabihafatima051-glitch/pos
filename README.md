@@ -1,58 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Retail POS System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Complete point-of-sale app for a retail store — Laravel 13 + Blade + Tailwind +
+Alpine.js + SQLite. No payment gateway, no external APIs, runs fully offline.
 
-## About Laravel
+**Login:** `admin@pos.test` / `password` (admin) · `cashier@pos.test` / `password` (cashier)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Run on another laptop — from a zip (keeping existing data)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Prerequisites on the new laptop:**
 
-## Learning Laravel
+- PHP 8.3+ with `sqlite3`, `pdo_sqlite`, `mbstring`, `xml`, `curl`,
+  `openssl`, `fileinfo`, `gd` extensions
+- Composer 2
+- Node.js 22+ and npm
+- Check versions first: `php -v` · `composer -V` · `node -v`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Step 1 — Zip on this laptop
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Zip the **whole** `laravel-app/` folder. Two things decide what the zip carries:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- `database/database.sqlite` — **include it to keep all your data** (products,
+  sales, users, settings). Delete it only if the other laptop should start empty.
+- `.env` — include it so the APP_KEY and settings travel too.
+- You may delete `vendor/` and `node_modules/` to shrink the zip — step 3
+  rebuilds them.
 
-## Agentic Development
+### Step 2 — Unzip on the other laptop
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Extract anywhere, open a terminal inside `laravel-app/`.
+
+### Step 3 — Install dependencies
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Step 4 — Environment
 
-## Contributing
+```bash
+cp .env.example .env          # only if .env was NOT in the zip
+php artisan key:generate      # only if you created a fresh .env
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+If `.env` came inside the zip, skip both commands — your key and config
+already work as-is.
 
-## Code of Conduct
+### Step 5 — Database
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+# If database.sqlite came in the zip — run ONLY this:
+php artisan migrate           # applies any newer migrations, keeps your data
 
-## Security Vulnerabilities
+# If the zip had NO database file — build a fresh one instead:
+touch database/database.sqlite      # Windows: create the empty file manually
+php artisan migrate:fresh --seed
+php artisan db:seed --class=DemoSeeder   # optional demo data
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Step 6 — Build & launch
 
-## License
+```bash
+npm run build
+php artisan storage:link
+php artisan serve               # → http://127.0.0.1:8000
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Done — log in and everything (products, sales, shifts, settings) is exactly
+as it was on the original laptop.
+
+**Verify it's healthy:** `php artisan about` shows the app/env, and
+`php artisan test --compact` should pass all 42 tests (tests use an
+in-memory database, so they never touch your data).
+
+### If uploads reject files over 2MB
+
+PHP's default upload limit is 2M while the app allows 10MB. Either set
+`upload_max_filesize=10M` and `post_max_size=12M` in `php.ini`, or serve with:
+
+```bash
+php -d upload_max_filesize=10M -d post_max_size=12M artisan serve
+```
+
+---
+
+## Features
+
+POS screen (barcode/SKU search, discounts, cash/card/mobile, change calc,
+Enter/F2/Delete shortcuts) · held sales · sales history + printable receipts
+(80mm/A4) + admin returns · products/categories/suppliers/customers ·
+purchases with supplier balances · stock adjustments · expenses · shifts with
+cash reconciliation · 10 reports · admin/cashier roles · live + server-side
+validation.
+
+## Other docs
+
+- `PLATFORM-GUIDE.md` — how every module works, in plain language
+- `REQUIREMENTS.md` — full functional spec
+- `qa-tickets.md` — QA checklist (all phases verified)
+
+## Common commands
+
+```bash
+php artisan test --compact     # 42 feature tests
+vendor/bin/pint --dirty        # format PHP files
+php artisan serve              # dev server
+```
