@@ -1,6 +1,7 @@
 ﻿{
   "version": 2,
   "framework": null,
+  "outputDirectory": "public",
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.1"
@@ -13,6 +14,7 @@
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],
   "env": {
+    "APP_KEY": "base64:zfGaLJCQphQVPB0KiWQZE9yZx77IEHfxbWI8GFcjv/w=",
     "APP_ENV": "production",
     "APP_DEBUG": "true",
     "APP_CONFIG_CACHE": "/tmp/config.php",
