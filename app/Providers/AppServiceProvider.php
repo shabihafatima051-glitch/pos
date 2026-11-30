@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('app.env') === 'production' || isset($_SERVER['VERCEL'])) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         // Share store settings with every view as $store.
         \Illuminate\Support\Facades\View::composer('*', function ($view) {
             $view->with('store', \App\Models\Setting::current());
