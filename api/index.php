@@ -23,7 +23,6 @@ if (!file_exists('/tmp/database.sqlite') && file_exists($sqliteDb)) {
     copy($sqliteDb, '/tmp/database.sqlite');
 }
 
-if (isset($_GET['debug_server'])) { header('Content-Type: text/plain'); print_r($_SERVER); exit; }
 try {
     require __DIR__ . '/../public/index.php';
 } catch (\Throwable $e) {
